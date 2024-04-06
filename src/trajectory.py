@@ -85,8 +85,23 @@ class TrajectoryPoint():
         print("Error: could not return derivative")
         return np.zeros(shape=(2, 1))
 
-    def add_derivative(self) -> None:
-        """"""
+    def add_derivative(
+            self,
+            value: npt.NDArray[np.float64] = np.zeros(shape=(2, 1)),
+            derivative_number: int = 1
+        ) -> None:
+        """
+        Add a derivative to this point.
+
+        Args:
+        - value: numpy column vector [x_value, y_value]^T
+        - derivative_number: n means this function adds the nth derivative
+        """
+        derivative = TrajectoryDerivative(
+            value = value,
+            derivative_number=derivative_number
+        )
+        self._derivatives.append(derivative)
 
 class Trajectory():
     """Definition of a time-indexed 2D trajectory and its derivatives."""
