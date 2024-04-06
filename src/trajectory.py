@@ -4,81 +4,89 @@ from collections.abc import Callable
 import numpy as np
 import numpy.typing as npt
 
+class TrajectoryDerivative():
+    """Definition of derivative of 2D trajectory point."""
+    def __init__(
+        self, 
+        value: npt.NDArray[np.float64] = np.zeros(shape=(2, 1)),
+        derivative_number: int = 1
+    ) -> None:
+        """
+        Populate data struct with x value, y value, and derivative number.
+
+        Args:
+        - value: numpy column vector [x_value, y_value]^T
+        - derivative_number: n means this struct represents nth derivative
+        """
+        # Reject values less than or equal to 0 for derivative_number
+        if derivative_number <= 0:
+            print("Error: invalid value for derivative_number. Defaulting to 1.")
+            self._derivative_number = 1
+        else:
+            self._derivative_number = derivative_number
+
+        # Error handling for value shape!!!
+        print("Need to implement.")
+
+        self._value = value
+
+    def get_derivative_number(self) -> int:
+        """Return the derivative number."""
+        return self._derivative_number
+    
+    def get_value(self) -> npt.NDArray[np.float64]:
+        """Return the value."""
+        return self._value
+
 class TrajectoryPoint():
     """Definition of 2D trajectory point and its derivatives."""
-    def __init__(self, num_derivatives: int = 2):
+    def __init__(
+            self,
+            position: npt.NDArray[np.float64] = np.zeros(shape=(2, 1)),
+            derivatives: list[TrajectoryDerivative] = []
+        ) -> None:
         """
         Initialize empty trajectory point.
         
         Args:
-        - Num_derivatives: number of derivatives slots to create initially
+        - position: numpy column vector [x, y]^T
+        - derivatives: list of derivatives
         """
-        # Reject negative numbers for num_derivatives
-        if num_derivatives < 0:
-            error_msg = "Error in TrajectoryPoint.__init__(): negative value for"
-            + " num_derivatiives. Setting num_derivatives to 0."
-            print(error_msg)
-            self.num_derivatives = 0
-        else:
-            self.num_derivatives = num_derivatives
-
         # Create array to store position and derivatives
-        self._data: list[npt.NDArray[np.float64]]
+        # Error handling for position shape!
+        print("Need to implement.")
+        self._position = position
 
-        # Create slot in array for the position
-        self._data.append(np.zeros(shape=(2, 1)))
+        self._derivatives = derivatives
 
-        # Add slots for each derivative
-        for _ in range(0, self.num_derivatives):
-            self._data.append(np.zeros(shape=(2, 1)))
-
-    def get_data(self, nth_derivative: int = 0):
+    def get_position(self) -> npt.NDArray[np.float64]:
         """
-        If nth_derivative is 0, return the position. Otherwise, return the nth derivative of the 
-        position.
-
-        Args:
-        - nth_derivative: 0 means return position, n means return nth derivative
-        """
-        # Reject invalid values for nth_derivative
-        error_msg = "Error in TrajectoryPoint.get_data(): invalid value for nth_derivatives. "
-        + "Setting nth_derivative to: "
-        if nth_derivative > self.num_derivatives:
-            error_msg += str(self.num_derivatives)
-            print(error_msg)
-            nth_derivative = self.num_derivatives
-        elif nth_derivative < 0:
-            error_msg += str(0)
-            print(error_msg)
-            nth_derivative = 0
-
-        return self._data[nth_derivative]
-    
-    def set_data(
-            self,
-            data: npt.NDArray[np.float64] = np.zeros(shape=(2,1)),
-            nth_derivative: int = 0
-        ):
-        """
-        If nth_derivative is 0, set position data. Else, set nth_derivative data.
-
-        Args:
-        - data: [x, y]^T
-        - nth_derivative: 0 means set position to "data", n means set nth derivative to "data"
-        """
-        # Reject invalid values for nth_derivative
-        error_msg = "Error in TrajectoryPoint.get_data(): invalid value for nth_derivatives. "
-        + "Setting nth_derivative to: "
-        if nth_derivative > self.num_derivatives:
-            error_msg += str(self.num_derivatives)
-            print(error_msg)
-            nth_derivative = self.num_derivatives
-        elif nth_derivative < 0:
-            error_msg += str(0)
-            print(error_msg)
-            nth_derivative = 0
+        Return the position as numpy column vector [x, y]^T
         
-        self._data[nth_derivative] = data
+        Args: none
+        """
+        return self._position
+
+    def get_derivative(self, nth_derivative: int = 1) -> npt.NDArray[np.float64]:
+        """
+        Return the nth derivative of the position.
+
+        Args:
+        - nth_derivative: which derivative to return
+
+        Returns:
+        - Numpy column vector with derivative values [x_value, y_value]^T
+        """
+        for derivative in self._derivatives:
+            if derivative.get_derivative_number() == nth_derivative:
+                return derivative.get_value()
+            
+        # Error handling
+        print("Error: could not return derivative")
+        return np.zeros(shape=(2, 1))
+
+    def add_derivative(self) -> None:
+        """"""
 
 class Trajectory():
     """Definition of a time-indexed 2D trajectory and its derivatives."""
