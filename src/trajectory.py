@@ -1,6 +1,5 @@
 """Definition of Trajectory object and related functions"""
 
-from collections.abc import Callable
 import numpy as np
 import numpy.typing as npt
 
@@ -25,10 +24,12 @@ class TrajectoryDerivative():
         else:
             self._derivative_number = derivative_number
 
-        # Error handling for value shape!!!
-        print("Need to implement.")
-
-        self._value = value
+        # Reject values with incorrect shape
+        if np.shape(value) != 2:
+            print("Error: invalid shape")
+            self._value = np.zeros(shape=(2, 1))
+        else:
+            self._value = value
 
     def get_derivative_number(self) -> int:
         """Return the derivative number."""
@@ -54,8 +55,12 @@ class TrajectoryPoint():
         """
         # Create array to store position and derivatives
         # Error handling for position shape!
-        print("Need to implement.")
-        self._position = position
+        # Reject values with incorrect shape
+        if np.shape(position) != 2:
+            print("Error: invalid shape")
+            self._position = np.zeros(shape=(2, 1))
+        else:
+            self._position = position
 
         self._derivatives = derivatives
 
@@ -117,19 +122,3 @@ class Trajectory():
     ):
         """Add a point or its nth derivative."""
         
-
-def create_trajectory(
-    function: Callable[[float], npt.NDArray[np.float64]],
-    timestep: float,
-    v_d: float,
-    num_derivatives: int
-) -> Trajectory:
-    """
-    Create a time-indexed trajectory with specified number of derivatives.
-
-    Args:
-    - function: given a spatial index from 0.0 to 1.0, returns a 2D point [x, y]^T 
-    - timestep: timestep of trajectory to be created
-    - v_d: desired velocity of trajectory to be created
-    - num_derivatives: number of derivatives to be calculated
-    """
