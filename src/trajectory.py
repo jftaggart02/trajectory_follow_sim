@@ -187,3 +187,6 @@ class Trajectory():
         else:
             print("Error: no points in trajectory.")
             return np.zeros(shape=(2, 1))
+
+def create_sin_trajectory():
+    """"""
