@@ -43,6 +43,7 @@ class TrajectoryPoint():
     """Definition of 2D trajectory point and its derivatives."""
     def __init__(
             self,
+            time: float = 0.0,
             position: npt.NDArray[np.float64] = np.zeros(shape=(2, 1)),
             derivatives: list[TrajectoryDerivative] = []
         ) -> None:
@@ -54,7 +55,8 @@ class TrajectoryPoint():
         - derivatives: list of derivatives
         """
         # Create array to store position and derivatives
-        # Error handling for position shape!
+        self._time = time
+
         # Reject values with incorrect shape
         if np.shape(position) != (2, 1):
             print("Error: invalid shape")
@@ -63,6 +65,10 @@ class TrajectoryPoint():
             self._position = position
 
         self._derivatives = derivatives
+
+    def get_time(self) -> float:
+        """Return the time."""
+        return self._time
 
     def get_position(self) -> npt.NDArray[np.float64]:
         """
@@ -109,16 +115,75 @@ class TrajectoryPoint():
         self._derivatives.append(derivative)
 
 class Trajectory():
-    """Definition of a time-indexed 2D trajectory and its derivatives."""
+    """Definition of a time-indexed 2D trajectory and its derivatives"""
     def __init__(self):
-        """Initialize empty trajectory."""
-        _points: list[TrajectoryPoint]
+        """Initialize empty trajectory"""
+        self._points: list[TrajectoryPoint] = []
 
     def add_point(
         self,
-        nth_derivative: int = 0, 
-        time: float = 0.0,
-        data: npt.NDArray[np.float64] = np.zeros(shape=(2, 1))
-    ):
-        """Add a point or its nth derivative."""
+        point: TrajectoryPoint = TrajectoryPoint()
+    ) -> None:
+        """
+        Add a point to the trajectory
         
+        Args:
+        - point: point to add to the trajectory
+        """
+        self._points.append(point)
+
+    def get_position(
+        self,
+        time: float
+    ) -> npt.NDArray[np.float64]:
+        """
+        Return a position along the trajectory at a given time
+
+        Args:
+        - time: the time of the position
+        """
+        if len(self._points) != 0:
+            # Find point with the time value closest to given time
+            min_diff = np.abs(time-self._points[0].get_time())
+            closest_point = self._points[0]
+            for point in self._points:
+                diff = np.abs(time-point.get_time())
+                if diff < min_diff:
+                    min_diff = diff
+                    closest_point = point
+
+            return closest_point.get_position()
+        
+        # If there are no points
+        else:
+            print("Error: no points in trajectory.")
+            return np.zeros(shape=(2, 1))
+
+    def get_derivative(
+        self,
+        time: float,
+        derivative_number: int = 1
+    ) -> npt.NDArray[np.float64]:
+        """
+        Return a derivative along the trajectory at a given time
+        
+        Args:
+        - time: the time of the derivative
+        - derivative_number: a value of n corresponds to nth derivative
+        """
+        if len(self._points) != 0:
+            # Find point with the time value closest to given time
+            min_diff = np.abs(time-self._points[0].get_time())
+            closest_point = self._points[0]
+            for point in self._points:
+                diff = np.abs(time-point.get_time())
+                if diff < min_diff:
+                    min_diff = diff
+                    closest_point = point
+
+            return closest_point.get_derivative(nth_derivative=derivative_number)
+        
+        # If there are no points in trajectory
+        else:
+            print("Error: no points in trajectory.")
+            return np.zeros(shape=(2, 1))
