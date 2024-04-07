@@ -25,7 +25,7 @@ class TrajectoryDerivative():
             self._derivative_number = derivative_number
 
         # Reject values with incorrect shape
-        if np.shape(value) != 2:
+        if np.shape(value) != (2, 1):
             print("Error: invalid shape")
             self._value = np.zeros(shape=(2, 1))
         else:
@@ -56,7 +56,7 @@ class TrajectoryPoint():
         # Create array to store position and derivatives
         # Error handling for position shape!
         # Reject values with incorrect shape
-        if np.shape(position) != 2:
+        if np.shape(position) != (2, 1):
             print("Error: invalid shape")
             self._position = np.zeros(shape=(2, 1))
         else:
