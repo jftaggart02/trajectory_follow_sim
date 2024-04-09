@@ -333,76 +333,65 @@ def compute_spatial_index(
 
 
 def calculate_derivative_numerically(
+    curr_point: TrajectoryPoint,
     prev_point: TrajectoryPoint = None,
-    curr_point: TrajectoryPoint = None,
     next_point: TrajectoryPoint = None,
     derivative_number: int = 1,
 ) -> TrajectoryDerivative:
     """Numerically calculate derivative."""
     # Error handling
-    print("implement!")
+    if prev_point is None and next_point is None:
+        print("Error: to calculate derivative, at least 2 points are needed.")
 
     # Get the current position and time
     if derivative_number == 1:
-        x_curr = curr_point.get_position().item(0)
-        y_curr = curr_point.get_position().item(1)
+        curr_pos = curr_point.get_position()
     else:
-        x_curr = curr_point.get_derivative(derivative_number - 1).item(0)
-        y_curr = curr_point.get_derivative(derivative_number - 1).item(1)
+        curr_pos = curr_point.get_derivative(derivative_number - 1)
 
     curr_time = curr_point.get_time()
 
     # If previous point is known, get previous position and time
     if prev_point is not None:
         if derivative_number == 1:
-            x_prev = prev_point.get_position().item(0)
-            y_prev = prev_point.get_position().item(1)
+            prev_pos = prev_point.get_position()
         else:
-            x_prev = prev_point.get_derivative(derivative_number - 1).item(0)
-            y_prev = prev_point.get_derivative(derivative_number - 1).item(1)
+            prev_pos = prev_point.get_derivative(derivative_number - 1)
 
         prev_time = prev_point.get_time()
 
         # Calculate previous derivative
-        dx_prev = (x_curr - x_prev) / (curr_time - prev_time)
-        dy_prev = (y_curr - y_prev) / (curr_time - prev_time)
+        d_prev = (curr_pos - prev_pos) / (curr_time - prev_time)
 
     # If next point is known, get next position and time
     if next_point is not None:
         if derivative_number == 1:
-            x_next = next_point.get_position().item(0)
-            y_next = next_point.get_position().item(1)
+            next_pos = next_point.get_position()
         else:
-            x_next = next_point.get_derivative(derivative_number - 1).item(0)
-            y_next = next_point.get_derivative(derivative_number - 1).item(1)
+            next_pos = next_point.get_derivative(derivative_number - 1)
 
         next_time = next_point.get_time()
 
         # Calculate next derivative
-        dx_next = (x_next - x_curr) / (next_time - curr_time)
-        dy_next = (y_next - y_curr) / (next_time - curr_time)
+        d_next = (next_pos - curr_pos) / (next_time - curr_time)
 
     # If both are known, calculate average derivative
     if prev_point is not None and next_point is not None:
-        dx_avg = (dx_prev + dx_next) / 2
-        dy_avg = (dy_prev + dy_next) / 2
+        d_avg = (d_prev + d_next) / 2
 
     # Set dx and dy according to which points are known
     if prev_point is None:
-        dx = dx_next
-        dy = dy_next
+        derivative = d_next
     elif next_point is None:
-        dx = dx_prev
-        dy = dy_prev
+        derivative = d_prev
     else:
-        dx = dx_avg
-        dy = dy_avg
+        derivative = d_avg
 
     # Create derivative object using dx and dy
-    derivative = TrajectoryDerivative(
-        value=np.array([[dx], [dy]]), derivative_number=derivative_number
+    derivative_obj = TrajectoryDerivative(
+        value=derivative, derivative_number=derivative_number
     )
-    return derivative
+    return derivative_obj
 
 
 def create_sin_trajectory(
