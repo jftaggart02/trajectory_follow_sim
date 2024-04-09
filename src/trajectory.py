@@ -332,14 +332,16 @@ class Trajectory:
             print("t: " + str(point.get_time()))
 
 
+# CREATE_SIN_TRAJECTORY AND RELATED FUNCTIONS ----------------------------------------------------
+
+
 def compute_sin_arc_len(
     theta: float, amplitude: float = 1.0, angular_freq: float = 1.0
 ):
-    """
-    Compute the arc length of a sine wave from 0 to theta
+    """Compute the arc length of a sine wave from 0 to theta
 
     Args:
-    - theta: this function computes arc length from 0 to theta
+    - theta: input to the sine wave function
     - amplitude: amplitude of sine wave
     - angular_freq: angular frequency of sine wave
 
@@ -358,17 +360,18 @@ def inverse_sin_arc_len(
     angular_freq: float = 1.0,
     accuracy: float = 4,
 ) -> float:
-    """
-    Given arc length of a sine wave from 0 to theta, compute theta
+    """Given arc length of a sine wave from 0 to theta, compute theta
+
+    COMPUTATIONALLY DEMANDING!
 
     Args:
-    - arclen: given arc length of a sine wave from 0 to theta, this function computes theta
+    - arclen: arc length used to solve for theta
     - amplitude: amplitude of sine wave
     - angular_freq: angular frequency of sine wave
     - accuracy: theta will be accurate to this number of decimal places
 
     Returns:
-    - theta
+    - theta: the input to the sine wave that produces the given arc length
     """
     # Calculate resolution given accuracy
     resolution = 1.0
@@ -388,25 +391,26 @@ def inverse_sin_arc_len(
 
 def inverse_sin_arc_len_fast(
     arclen: float,
+    start_theta: float = 0.0,
     amplitude: float = 1.0,
     angular_freq: float = 1.0,
     accuracy: float = 4,
-    start_theta: float = 0.0,
 ) -> float:
-    """
-    Given arc length of a sine wave from 0 to theta, compute theta
+    """Given arc length of a sine wave from 0 to theta, compute theta
+
+    If used in the correct context, can be less computationally demanding than inverse_sin_arc_len
 
     Args:
     - arclen: given arc length of a sine wave from 0 to theta, this function computes theta
+    - start_theta: theta starts from here and increments until the correct arc length is achieved
     - amplitude: amplitude of sine wave
     - angular_freq: angular frequency of sine wave
     - accuracy: theta will be accurate to this number of decimal places
-    - start_theta: theta starts from here and increments until the correct arc length is achieved
 
     Returns:
     - theta
     """
-    # Calculate resolution given accuracy
+    # Calculate resolution (the amount by which theta increments at each loop iteration)
     resolution = 1.0
     for _ in range(0, accuracy + 1):
         resolution = resolution / 10
@@ -422,28 +426,6 @@ def inverse_sin_arc_len_fast(
     return theta
 
 
-def compute_spatial_index(
-    current_time: float,
-    path_length: float = 1.0,
-    velocity_desired: float = 1.0,
-    start_time: float = 0.0,
-) -> float:
-    """
-    Given current time, output spatial index along the path.
-
-    Args:
-    - current_time: current time
-    - path_length: total length of the path in meters
-    - velocity_desired: desired velocity in m/s
-    - start_time: start time in s
-
-    Returns:
-    - Spatial index. Unitless.
-        - (distance from start to current location) / (total path length)
-    """
-    return (velocity_desired * (current_time - start_time)) / path_length
-
-
 def create_sin_trajectory(
     x_distance: float,
     desired_velocity: float = 1.0,
@@ -453,8 +435,7 @@ def create_sin_trajectory(
     timestep: float = 0.01,
     start_time: float = 0.0,
 ) -> Trajectory:
-    """
-    Creates a sin wave trajectory (position and time at each point, no derivatives)
+    """Creates a sin wave trajectory (position and time at each point, no derivatives)
 
     Args:
     - x_distance: length of sine wave along the x-axis
@@ -463,10 +444,10 @@ def create_sin_trajectory(
     - angular_freq: angular frequency of the sine wave in rad/m
     - start_position: start position of the path as a numpy column vector [x,y]^T
     - timestep: timestep of trajectory in seconds
-    - start_time: when the trajectory starts
+    - start_time: when the trajectory starts in seconds
 
     Returns:
-    - Sin wave trajectory
+    - Sin wave trajectory containe in a Trajectory object
     """
     # Error handling
     if timestep < 0.0:
@@ -525,3 +506,27 @@ def create_sin_trajectory(
 
     trajectory = Trajectory(points=points)
     return trajectory
+
+
+# END OF CREATE_SIN_TRAJECTORY AND RELATED FUNCTIONS ---------------------------------------------
+
+
+def compute_spatial_index(
+    current_time: float,
+    path_length: float = 1.0,
+    velocity_desired: float = 1.0,
+    start_time: float = 0.0,
+) -> float:
+    """Given current time, output spatial index along the path.
+
+    Args:
+    - current_time: current time
+    - path_length: total length of the path in meters
+    - velocity_desired: desired velocity in m/s
+    - start_time: start time in s
+
+    Returns:
+    - Spatial index
+        - (distance from start to current location) / (total path length)
+    """
+    return (velocity_desired * (current_time - start_time)) / path_length
