@@ -6,19 +6,18 @@ from scipy.special import ellipeinc
 
 
 class TrajectoryDerivative:
-    """Definition of derivative of 2D trajectory point."""
+    """Definition of the derivative of a single 2D trajectory point."""
 
     def __init__(
         self,
-        value: npt.NDArray[np.float64] = np.zeros(shape=(2, 1)),
-        derivative_number: int = 1,
+        value: npt.NDArray[np.float64],
+        derivative_number: int,
     ) -> None:
-        """
-        Populate data struct with x value, y value, and derivative number.
+        """Populate data struct with x value, y value, and derivative number.
 
         Args:
-        - value: numpy column vector [x_value, y_value]^T
-        - derivative_number: n means this struct represents nth derivative
+        - value: value of the derivative as a numpy column vector [x_value, y_value]^T
+        - derivative_number: a value of n means this struct represents nth derivative
         """
         # Reject values less than or equal to 0 for derivative_number
         if derivative_number <= 0:
@@ -35,33 +34,60 @@ class TrajectoryDerivative:
             self._value = value
 
     def get_derivative_number(self) -> int:
-        """Return the derivative number."""
+        """Return the derivative number"""
         return self._derivative_number
 
     def get_value(self) -> npt.NDArray[np.float64]:
-        """Return the value."""
+        """Return the value of the derivative"""
         return self._value
 
 
 class TrajectoryPoint:
-    """Definition of 2D trajectory point and its derivatives."""
+    """Definition of a single 2D trajectory point and its derivatives"""
 
     def __init__(
         self,
-        time: float = 0.0,
-        position: npt.NDArray[np.float64] = np.zeros(shape=(2, 1)),
+        time: float,
+        position: npt.NDArray[np.float64],
         derivatives: list[TrajectoryDerivative] = None,
     ) -> None:
-        """
-        Initialize empty trajectory point.
+        """Initialize trajectory point with time, position, and derivatives of the position
 
         Args:
-        - position: numpy column vector [x, y]^T
-        - derivatives: list of derivatives
+        - time: the time (seconds) at which the robot should be at the point
+        - position: position of the point as a numpy column vector [x, y]^T
+        - derivatives: the derivatives of the position as a list of TrajectoryDerivative objects
         """
-        # Create array to store position and derivatives
-        self._time = time
+        self.set_time(time=time)
+        self.set_position(position=position)
+        self.set_derivatives(derivatives=derivatives)
 
+    def get_time(self) -> float:
+        """Return the time."""
+        return self._time
+
+    def set_time(self, time: float) -> None:
+        """Set the time of the point
+
+        Args:
+        - time: the time (seconds) at which the robot should be at the point
+        """
+        # Reject negative time values
+        if time < 0:
+            print("Error: negative time. Making positive.")
+        else:
+            self._time = time
+
+    def get_position(self) -> npt.NDArray[np.float64]:
+        """Return the position as numpy column vector [x, y]^T"""
+        return self._position
+
+    def set_position(self, position: npt.NDArray[np.float64]) -> None:
+        """Set the position of the point
+
+        Args:
+        - position: numpy column vector [x,y]^T representing position to set
+        """
         # Reject values with incorrect shape
         if np.shape(position) != (2, 1):
             print("Error: invalid shape")
@@ -69,34 +95,8 @@ class TrajectoryPoint:
         else:
             self._position = position
 
-        if derivatives is None:
-            self._derivatives: list[TrajectoryDerivative] = []
-        else:
-            self._derivatives = derivatives
-
-    def get_time(self) -> float:
-        """Return the time."""
-        return self._time
-
-    def get_position(self) -> npt.NDArray[np.float64]:
-        """
-        Return the position as numpy column vector [x, y]^T
-
-        Args: none
-        """
-        return self._position
-
-    def set_position(self, position: npt.NDArray[np.float64]) -> None:
-        """
-        Set the position of the point
-
-        Args:
-        - position: numpy column vector [x,y]^T representing position to set
-        """
-
     def get_derivative(self, nth_derivative: int = 1) -> npt.NDArray[np.float64]:
-        """
-        Return the nth derivative of the position.
+        """Return the nth derivative of the position.
 
         Args:
         - nth_derivative: which derivative to return
@@ -114,15 +114,26 @@ class TrajectoryPoint:
 
     def add_derivative(
         self,
-        derivative: TrajectoryDerivative = TrajectoryDerivative(),
+        derivative: TrajectoryDerivative,
     ) -> None:
-        """
-        Add a derivative to this point.
+        """Add a derivative to this point.
 
         Args:
         - value: trajectory derivative object
         """
         self._derivatives.append(derivative)
+
+    def set_derivatives(self, derivatives: list[TrajectoryDerivative]) -> None:
+        """Set the derivatives of the position
+
+        Args:
+        - derivatives: the derivatives of the position as a list of TrajectoryDerivative objects
+        """
+        # If no derivatives are given, initialize an empty list
+        if derivatives is None:
+            self._derivatives: list[TrajectoryDerivative] = []
+        else:
+            self._derivatives = derivatives
 
 
 class Trajectory:
