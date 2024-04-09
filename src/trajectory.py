@@ -133,9 +133,12 @@ class TrajectoryPoint:
 class Trajectory:
     """Definition of a time-indexed 2D trajectory and its derivatives"""
 
-    def __init__(self):
+    def __init__(self, points: list[TrajectoryPoint] = None):
         """Initialize empty trajectory"""
-        self._points: list[TrajectoryPoint] = []
+        if points is None:
+            self._points: list[TrajectoryPoint] = []
+        else:
+            self._points: list[TrajectoryPoint] = points
 
     def add_point(self, point: TrajectoryPoint = TrajectoryPoint()) -> None:
         """
@@ -198,7 +201,7 @@ class Trajectory:
             return np.zeros(shape=(2, 1))
 
     def get_points(self) -> list[TrajectoryPoint]:
-        """Return the list of points along the trajectory"""
+        """Returns the list of trajectory points"""
         return self._points
 
 
@@ -286,7 +289,7 @@ def create_sin_trajectory(
     start_position: npt.NDArray[np.float64] = np.zeros(shape=(2, 1)),
     timestep: float = 0.01,
     start_time: float = 0.0,
-):
+) -> Trajectory:
     """
     Creates a sin wave trajectory
 
@@ -298,16 +301,19 @@ def create_sin_trajectory(
     - start_position: start position of the path as a numpy column vector [x,y]^T
     - timestep: timestep of trajectory in seconds
     - start_time: when the trajectory starts
-    """
-    # Create Trajectory object
-    trajectory = Trajectory()
 
+    Returns:
+    - Sin wave trajectory
+    """
+    # Initialize variables
+    points: list[TrajectoryPoint] = []
     current_time = 0.0
     current_distance = 0.0
     total_path_length = compute_sin_arc_len(
         theta=x_distance, amplitude=amplitude, angular_freq=angular_freq
     )
 
+    # Create the trajectory point-by-point
     while current_distance < total_path_length:
         # Compute how far we have traveled
         current_distance = desired_velocity * (current_time - start_time)
@@ -317,20 +323,90 @@ def create_sin_trajectory(
             amplitude=amplitude,
             angular_freq=angular_freq,
         )
-        # Create trajectory point and add it to the trajectory object
+        # Compute our current x,y position
         current_position = np.array(
             [[current_x], [amplitude * np.sin(angular_freq * current_x)]]
         )
+        # Create trajectory point with x,y position and add it to a list
         new_point = TrajectoryPoint(time=current_time, position=current_position)
-        trajectory.add_point(point=new_point)
+        points.append(new_point)
 
         # Increment time
         current_time += timestep
 
-    # After everything is said and done, add start_position to every point
-    points = trajectory.get_points()
-
+    # Add start_position to every point
     for point in points:
         point_position = point.get_position()
         new_position = point_position + start_position
         point.set_position(position=new_position)
+
+    # Numerically differentiate all the points
+    idx = 0
+    last_idx = len(points) - 1
+    while idx <= last_idx:
+        # First point
+        if idx == 0:
+            # Calculate derivative
+            x_curr = points[idx].get_position().item(0)
+            x_next = points[idx + 1].get_position().item(0)
+
+            t_curr = points[idx].get_time()
+            t_next = points[idx + 1].get_time()
+
+            slope_x_next = x_next - x_curr / (t_next - t_curr)
+
+            y_curr = points[idx].get_position().item(1)
+            y_next = points[idx + 1].get_position().item(1)
+
+            slope_y_next = y_next - y_curr / (t_next - t_curr)
+
+            derivative = np.array([[slope_x_next], [slope_y_next]])
+        # last point
+        elif idx == last_idx:
+            # Calculate derivative
+            x_prev = points[idx - 1].get_position().item(0)
+            x_curr = points[idx].get_position().item(0)
+
+            t_prev = points[idx - 1].get_time()
+            t_curr = points[idx].get_time()
+
+            slope_x_prev = x_curr - x_prev / (t_curr - t_prev)
+
+            y_prev = points[idx - 1].get_position().item(1)
+            y_curr = points[idx].get_position().item(1)
+
+            slope_y_prev = y_curr - y_prev / (t_curr - t_prev)
+
+            derivative = np.array([[slope_x_prev], [slope_y_prev]])
+        # Rest of the points
+        else:
+            # Calculate derivative
+            x_prev = points[idx - 1].get_position().item(0)
+            x_curr = points[idx].get_position().item(0)
+            x_next = points[idx + 1].get_position().item(0)
+
+            t_prev = points[idx - 1].get_time()
+            t_curr = points[idx].get_time()
+            t_next = points[idx + 1].get_time()
+
+            slope_x_prev = x_curr - x_prev / (t_curr - t_prev)
+            slope_x_next = x_next - x_curr / (t_next - t_curr)
+            slope_x_avg = (slope_x_next + slope_x_prev) / 2
+
+            y_prev = points[idx - 1].get_position().item(1)
+            y_curr = points[idx].get_position().item(1)
+            y_next = points[idx + 1].get_position().item(1)
+
+            slope_y_prev = y_curr - y_prev / (t_curr - t_prev)
+            slope_y_next = y_next - y_curr / (t_next - t_curr)
+            slope_y_avg = (slope_y_next + slope_y_prev) / 2
+
+            derivative = np.array([[slope_x_avg], [slope_y_avg]])
+
+        # Add the derivative to the point
+        points[idx].add_derivative(value=derivative, derivative_number=1)
+
+        idx += 1
+
+    trajectory = Trajectory(points=points)
+    return trajectory
