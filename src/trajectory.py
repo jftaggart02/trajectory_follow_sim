@@ -5,6 +5,9 @@ import numpy.typing as npt
 from scipy.special import ellipeinc
 
 
+DEBUG = 1
+
+
 class TrajectoryDerivative:
     """Definition of derivative of 2D trajectory point."""
 
@@ -70,7 +73,7 @@ class TrajectoryPoint:
             self._position = position
 
         if derivatives is None:
-            self.derivatives: list[TrajectoryDerivative] = []
+            self._derivatives: list[TrajectoryDerivative] = []
         else:
             self._derivatives = derivatives
 
@@ -203,6 +206,20 @@ class Trajectory:
     def get_points(self) -> list[TrajectoryPoint]:
         """Returns the list of trajectory points"""
         return self._points
+
+    def print_points(self) -> None:
+        """Prints all the points"""
+        for point in self._points:
+            pos = point.get_position()
+            print("x: " + str(pos.item(0)) + ", y: " + str(pos.item(1)))
+
+    def print_derivatives(self, derivative_number: int = 1) -> None:
+        """Prints all the derivatives"""
+        for point in self._points:
+            der = point.get_derivative(nth_derivative=derivative_number)
+            print("x: " + str(der.item(0)) + ", y: " + str(der.item(1)))
+            if DEBUG:
+                print("Abs: " + str(np.linalg.norm(der)))
 
 
 def compute_sin_arc_len(
@@ -353,12 +370,12 @@ def create_sin_trajectory(
             t_curr = points[idx].get_time()
             t_next = points[idx + 1].get_time()
 
-            slope_x_next = x_next - x_curr / (t_next - t_curr)
+            slope_x_next = (x_next - x_curr) / (t_next - t_curr)
 
             y_curr = points[idx].get_position().item(1)
             y_next = points[idx + 1].get_position().item(1)
 
-            slope_y_next = y_next - y_curr / (t_next - t_curr)
+            slope_y_next = (y_next - y_curr) / (t_next - t_curr)
 
             derivative = np.array([[slope_x_next], [slope_y_next]])
         # last point
@@ -370,12 +387,12 @@ def create_sin_trajectory(
             t_prev = points[idx - 1].get_time()
             t_curr = points[idx].get_time()
 
-            slope_x_prev = x_curr - x_prev / (t_curr - t_prev)
+            slope_x_prev = (x_curr - x_prev) / (t_curr - t_prev)
 
             y_prev = points[idx - 1].get_position().item(1)
             y_curr = points[idx].get_position().item(1)
 
-            slope_y_prev = y_curr - y_prev / (t_curr - t_prev)
+            slope_y_prev = (y_curr - y_prev) / (t_curr - t_prev)
 
             derivative = np.array([[slope_x_prev], [slope_y_prev]])
         # Rest of the points
@@ -389,16 +406,16 @@ def create_sin_trajectory(
             t_curr = points[idx].get_time()
             t_next = points[idx + 1].get_time()
 
-            slope_x_prev = x_curr - x_prev / (t_curr - t_prev)
-            slope_x_next = x_next - x_curr / (t_next - t_curr)
+            slope_x_prev = (x_curr - x_prev) / (t_curr - t_prev)
+            slope_x_next = (x_next - x_curr) / (t_next - t_curr)
             slope_x_avg = (slope_x_next + slope_x_prev) / 2
 
             y_prev = points[idx - 1].get_position().item(1)
             y_curr = points[idx].get_position().item(1)
             y_next = points[idx + 1].get_position().item(1)
 
-            slope_y_prev = y_curr - y_prev / (t_curr - t_prev)
-            slope_y_next = y_next - y_curr / (t_next - t_curr)
+            slope_y_prev = (y_curr - y_prev) / (t_curr - t_prev)
+            slope_y_next = (y_next - y_curr) / (t_next - t_curr)
             slope_y_avg = (slope_y_next + slope_y_prev) / 2
 
             derivative = np.array([[slope_x_avg], [slope_y_avg]])
