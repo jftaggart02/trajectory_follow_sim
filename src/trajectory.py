@@ -146,21 +146,15 @@ class Trajectory:
         else:
             self._points: list[TrajectoryPoint] = points
 
-    def add_point(self, point: TrajectoryPoint = TrajectoryPoint()) -> None:
-        """
-        Add a point to the trajectory
-
-        Args:
-        - point: point to add to the trajectory
-        """
+    def add_point(self, point: TrajectoryPoint) -> None:
+        """Add a point to the trajectory"""
         self._points.append(point)
 
     def get_position(self, time: float) -> npt.NDArray[np.float64]:
-        """
-        Return a position along the trajectory at a given time
+        """Return a position along the trajectory at a given time
 
         Args:
-        - time: the time of the position
+        - time: the time (seconds) of the position
         """
         if len(self._points) != 0:
             # Find point with the time value closest to given time
@@ -174,16 +168,14 @@ class Trajectory:
 
             return closest_point.get_position()
 
-        # If there are no points
-        else:
-            print("Error: no points in trajectory.")
-            return np.zeros(shape=(2, 1))
+        # If there are no pointselse:
+        print("Error: no points in trajectory.")
+        return np.zeros(shape=(2, 1))
 
     def get_derivative(
         self, time: float, derivative_number: int = 1
     ) -> npt.NDArray[np.float64]:
-        """
-        Return a derivative along the trajectory at a given time
+        """Return a derivative along the trajectory at a given time
 
         Args:
         - time: the time of the derivative
@@ -202,22 +194,31 @@ class Trajectory:
             return closest_point.get_derivative(nth_derivative=derivative_number)
 
         # If there are no points in trajectory
-        else:
-            print("Error: no points in trajectory.")
-            return np.zeros(shape=(2, 1))
+        print("Error: no points in trajectory.")
+        return np.zeros(shape=(2, 1))
 
     def get_points(self) -> list[TrajectoryPoint]:
         """Returns the list of trajectory points"""
         return self._points
 
-    def numerically_differentiate(
+    def _numerically_differentiate(
         self,
         curr_point: TrajectoryPoint,
         prev_point: TrajectoryPoint = None,
         next_point: TrajectoryPoint = None,
         derivative_number: int = 1,
     ) -> TrajectoryDerivative:
-        """Numerically calculate derivative."""
+        """Numerically calculate the derivative at a trajectory point.
+
+        Args:
+        - curr_point: the point to calculate the derivative at
+        - prev_point: a point at the time just before the current time
+        - next_point: a point at the time just after the current time
+        - derivative_number: which derivative is being taken (1 = 1st, 2 = 2nd)
+
+        Returns:
+        - The derivative at the point as a TrajectoryDerivative object
+        """
         # Error handling
         if prev_point is None and next_point is None:
             print("Error: to calculate derivative, at least 2 points are needed.")
@@ -273,11 +274,11 @@ class Trajectory:
         return derivative_obj
 
     def calculate_derivatives(self, num_derivatives: float) -> None:
-        """
-        Calculates derivatives for every position point along the trajectory
+        """Calculates derivatives for every position point along the trajectory
 
         Args:
         - num_derivatives: number of derivatives to calculate
+            - For example: 2 => calculates 1st and 2nd derivatives
         """
         for derivative_number in range(1, num_derivatives + 1):
             idx: int = 0
@@ -297,7 +298,7 @@ class Trajectory:
                     next_point = self._points[idx + 1]
                     prev_point = self._points[idx - 1]
 
-                derivative: TrajectoryDerivative = self.numerically_differentiate(
+                derivative: TrajectoryDerivative = self._numerically_differentiate(
                     curr_point=curr_point,
                     next_point=next_point,
                     prev_point=prev_point,
@@ -310,7 +311,7 @@ class Trajectory:
                 # Increment index
                 idx += 1
 
-    # DEBUG FUNCTIONS:
+    # DEBUG FUNCTIONS-----------------------------------------------------------------------------
 
     def print_points(self) -> None:
         """Prints all the points"""
@@ -319,14 +320,14 @@ class Trajectory:
             print("x: " + str(pos.item(0)) + ", y: " + str(pos.item(1)))
 
     def print_derivatives(self, derivative_number: int = 1) -> None:
-        """Prints all the derivatives"""
+        """Prints all the derivatives and their magnitudes"""
         for point in self._points:
             der = point.get_derivative(nth_derivative=derivative_number)
             print("x: " + str(der.item(0)) + ", y: " + str(der.item(1)))
             print("Abs: " + str(np.linalg.norm(der)))
 
     def print_times(self) -> None:
-        """Prints all the points of time"""
+        """Prints all the time values"""
         for point in self._points:
             print("t: " + str(point.get_time()))
 
