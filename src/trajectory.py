@@ -345,6 +345,7 @@ def create_sin_trajectory(
     start_position: npt.NDArray[np.float64] = np.zeros(shape=(2, 1)),
     timestep: float = 0.01,
     start_time: float = 0.0,
+    num_derivatives: int = 2,
 ) -> Trajectory:
     """
     Creates a sin wave trajectory
@@ -361,6 +362,11 @@ def create_sin_trajectory(
     Returns:
     - Sin wave trajectory
     """
+    # Error handling
+    if num_derivatives < 1:
+        print("Invalid entry for num_derivatives. Defaulting to 1")
+        num_derivatives = 1
+
     # Initialize variables
     points: list[TrajectoryPoint] = []
     current_time = 0.0
@@ -399,7 +405,7 @@ def create_sin_trajectory(
         new_position = point_position + start_position
         point.set_position(position=new_position)
 
-    # Numerically differentiate all the points
+    # Calculate first derivative
     idx = 0
     last_idx = len(points) - 1
     while idx <= last_idx:
@@ -466,6 +472,133 @@ def create_sin_trajectory(
         points[idx].add_derivative(value=derivative, derivative_number=1)
 
         idx += 1
+
+    # Calculate other derivatives
+    for derivative_number in range(2, num_derivatives + 1):
+        idx = 0
+        last_idx = len(points) - 1
+        while idx <= last_idx:
+            # First point
+            if idx == 0:
+                # Calculate derivative
+                x_curr = (
+                    points[idx]
+                    .get_derivative(nth_derivative=derivative_number - 1)
+                    .item(0)
+                )
+                x_next = (
+                    points[idx + 1]
+                    .get_derivative(nth_derivative=derivative_number - 1)
+                    .item(0)
+                )
+
+                t_curr = points[idx].get_time()
+                t_next = points[idx + 1].get_time()
+
+                slope_x_next = (x_next - x_curr) / (t_next - t_curr)
+
+                y_curr = (
+                    points[idx]
+                    .get_derivative(nth_derivative=derivative_number - 1)
+                    .item(1)
+                )
+                y_next = (
+                    points[idx + 1]
+                    .get_derivative(nth_derivative=derivative_number - 1)
+                    .item(1)
+                )
+
+                slope_y_next = (y_next - y_curr) / (t_next - t_curr)
+
+                derivative = np.array([[slope_x_next], [slope_y_next]])
+            # last point
+            elif idx == last_idx:
+                # Calculate derivative
+                x_prev = (
+                    points[idx - 1]
+                    .get_derivative(nth_derivative=derivative_number - 1)
+                    .item(0)
+                )
+                x_curr = (
+                    points[idx]
+                    .get_derivative(nth_derivative=derivative_number - 1)
+                    .item(0)
+                )
+
+                t_prev = points[idx - 1].get_time()
+                t_curr = points[idx].get_time()
+
+                slope_x_prev = (x_curr - x_prev) / (t_curr - t_prev)
+
+                y_prev = (
+                    points[idx - 1]
+                    .get_derivative(nth_derivative=derivative_number - 1)
+                    .item(1)
+                )
+                y_curr = (
+                    points[idx]
+                    .get_derivative(nth_derivative=derivative_number - 1)
+                    .item(1)
+                )
+
+                slope_y_prev = (y_curr - y_prev) / (t_curr - t_prev)
+
+                derivative = np.array([[slope_x_prev], [slope_y_prev]])
+            # Rest of the points
+            else:
+                # Calculate derivative
+                x_prev = (
+                    points[idx - 1]
+                    .get_derivative(nth_derivative=derivative_number - 1)
+                    .item(0)
+                )
+                x_curr = (
+                    points[idx]
+                    .get_derivative(nth_derivative=derivative_number - 1)
+                    .item(0)
+                )
+                x_next = (
+                    points[idx + 1]
+                    .get_derivative(nth_derivative=derivative_number - 1)
+                    .item(0)
+                )
+
+                t_prev = points[idx - 1].get_time()
+                t_curr = points[idx].get_time()
+                t_next = points[idx + 1].get_time()
+
+                slope_x_prev = (x_curr - x_prev) / (t_curr - t_prev)
+                slope_x_next = (x_next - x_curr) / (t_next - t_curr)
+                slope_x_avg = (slope_x_next + slope_x_prev) / 2
+
+                y_prev = (
+                    points[idx - 1]
+                    .get_derivative(nth_derivative=derivative_number - 1)
+                    .item(1)
+                )
+                y_curr = (
+                    points[idx]
+                    .get_derivative(nth_derivative=derivative_number - 1)
+                    .item(1)
+                )
+                y_next = (
+                    points[idx + 1]
+                    .get_derivative(nth_derivative=derivative_number - 1)
+                    .item(1)
+                )
+
+                slope_y_prev = (y_curr - y_prev) / (t_curr - t_prev)
+                slope_y_next = (y_next - y_curr) / (t_next - t_curr)
+                slope_y_avg = (slope_y_next + slope_y_prev) / 2
+
+                derivative = np.array([[slope_x_avg], [slope_y_avg]])
+
+            # Add the derivative to the point
+            points[idx].add_derivative(
+                value=derivative, derivative_number=derivative_number
+            )
+
+            idx += 1
 
     trajectory = Trajectory(points=points)
     return trajectory
