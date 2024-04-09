@@ -5,9 +5,6 @@ import numpy.typing as npt
 from scipy.special import ellipeinc
 
 
-DEBUG = 1
-
-
 class TrajectoryDerivative:
     """Definition of derivative of 2D trajectory point."""
 
@@ -207,6 +204,8 @@ class Trajectory:
         """Returns the list of trajectory points"""
         return self._points
 
+    # DEBUG FUNCTIONS:
+
     def print_points(self) -> None:
         """Prints all the points"""
         for point in self._points:
@@ -218,8 +217,12 @@ class Trajectory:
         for point in self._points:
             der = point.get_derivative(nth_derivative=derivative_number)
             print("x: " + str(der.item(0)) + ", y: " + str(der.item(1)))
-            if DEBUG:
-                print("Abs: " + str(np.linalg.norm(der)))
+            print("Abs: " + str(np.linalg.norm(der)))
+
+    def print_times(self) -> None:
+        """Prints all the points of time"""
+        for point in self._points:
+            print("t: " + str(point.get_time()))
 
 
 def compute_sin_arc_len(
@@ -266,6 +269,42 @@ def inverse_sin_arc_len(
         resolution = resolution / 10
 
     theta = 0.0
+    arclen_computed = 0.0
+    while arclen_computed < arclen:
+        arclen_computed = compute_sin_arc_len(
+            theta=theta, amplitude=amplitude, angular_freq=angular_freq
+        )
+        theta += resolution
+
+    return theta
+
+
+def inverse_sin_arc_len_fast(
+    arclen: float,
+    amplitude: float = 1.0,
+    angular_freq: float = 1.0,
+    accuracy: float = 4,
+    start_theta: float = 0.0,
+) -> float:
+    """
+    Given arc length of a sine wave from 0 to theta, compute theta
+
+    Args:
+    - arclen: given arc length of a sine wave from 0 to theta, this function computes theta
+    - amplitude: amplitude of sine wave
+    - angular_freq: angular frequency of sine wave
+    - accuracy: theta will be accurate to this number of decimal places
+    - start_theta: theta starts from here and increments until the correct arc length is achieved
+
+    Returns:
+    - theta
+    """
+    # Calculate resolution given accuracy
+    resolution = 1.0
+    for _ in range(0, accuracy + 1):
+        resolution = resolution / 10
+
+    theta = start_theta
     arclen_computed = 0.0
     while arclen_computed < arclen:
         arclen_computed = compute_sin_arc_len(
@@ -329,17 +368,20 @@ def create_sin_trajectory(
     total_path_length = compute_sin_arc_len(
         theta=x_distance, amplitude=amplitude, angular_freq=angular_freq
     )
+    previous_x = 0.0
 
     # Create the trajectory point-by-point
     while current_distance < total_path_length:
         # Compute how far we have traveled
         current_distance = desired_velocity * (current_time - start_time)
         # Compute where we are along x-axis
-        current_x = inverse_sin_arc_len(
+        current_x = inverse_sin_arc_len_fast(
             arclen=current_distance,
             amplitude=amplitude,
             angular_freq=angular_freq,
+            start_theta=previous_x,
         )
+        previous_x = current_x
         # Compute our current x,y position
         current_position = np.array(
             [[current_x], [amplitude * np.sin(angular_freq * current_x)]]
