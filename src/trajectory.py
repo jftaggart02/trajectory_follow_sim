@@ -5,12 +5,15 @@ Trajectory:
 
 from dataclasses import dataclass
 import numpy as np
+from scipy.special import ellipeinc
+
 
 @dataclass
 class Trajectory:
     """Definition of trajectory"""
+
     positions: list[np.ndarray]
-    derivs: dict[int, np.ndarray]
+    derivs: dict[int, list[np.ndarray]] = {}
 
 
 def numerically_differentiate(
@@ -35,8 +38,8 @@ def numerically_differentiate(
 
     # If previous point is known, calculate previous derivative
     if prev_point is not None:
-        curr_pos = np.array([[curr_point.item(0)],[curr_point.item(1)]])
-        prev_pos = np.array([[prev_point.item(0)],[prev_point.item(1)]])
+        curr_pos = np.array([[curr_point.item(0)], [curr_point.item(1)]])
+        prev_pos = np.array([[prev_point.item(0)], [prev_point.item(1)]])
         curr_time = curr_point.item(2)
         prev_time = prev_point.item(2)
 
@@ -44,8 +47,8 @@ def numerically_differentiate(
 
     # If next point is known, calculate next derivative
     if next_point is not None:
-        curr_pos = np.array([[curr_point.item(0)],[curr_point.item(1)]])
-        next_pos = np.array([[next_point.item(0)],[next_point.item(1)]])
+        curr_pos = np.array([[curr_point.item(0)], [curr_point.item(1)]])
+        next_pos = np.array([[next_point.item(0)], [next_point.item(1)]])
         curr_time = curr_point.item(2)
         next_time = next_point.item(2)
 
@@ -63,5 +66,248 @@ def numerically_differentiate(
     else:
         derivative = d_avg
 
+    derivative_with_time = np.array(
+        [[derivative.item(0)], [derivative.item(1)], [curr_point.item(2)]]
+    )
+
     # Return the derivative
-    return derivative
+    return derivative_with_time
+
+
+def calculate_trajectory_derivatives(
+    trajectory_points: list[np.ndarray],
+) -> list[np.ndarray]:
+    """Calculates the derivative at every point along the trajectory"""
+    num_points = len(trajectory_points)
+
+    derivatives: list[np.ndarray] = []
+
+    idx: int = 0
+    while idx < num_points:
+        curr_point = trajectory_points[idx]
+        # For the first point, there is no previous point
+        if idx == 0:
+            prev_point = None
+            next_point = trajectory_points[idx + 1]
+        # For the last point, there is no next point
+        elif idx == num_points - 1:
+            next_point = None
+            prev_point = trajectory_points[idx - 1]
+        # For the rest of the points, the next and previous points are known
+        else:
+            next_point = trajectory_points[idx + 1]
+            prev_point = trajectory_points[idx - 1]
+
+        derivative = numerically_differentiate(
+            curr_point=curr_point, next_point=next_point, prev_point=prev_point
+        )
+
+        derivatives.append(derivative)
+
+    return derivatives
+
+
+def auto_calculate_trajectory_derivatives(
+    trajectory: Trajectory, num_derivatives: int
+) -> Trajectory:
+    """Automatically calculates specified number of derivatives for a given trajectory"""
+    # Error handling
+    if num_derivatives < 1:
+        print("Error: num_derivatives must be 1 or greater")
+
+    # Initialize trajectory
+    new_trajectory = Trajectory(positions=trajectory.positions)
+
+    # Calculate first derivative
+    new_trajectory.derivs[1] = calculate_trajectory_derivatives(
+        trajectory_points=new_trajectory.positions
+    )
+
+    # Calculate second and higher derivatives
+    for idx in range(2, num_derivatives + 1):
+        new_trajectory.derivs[idx] = calculate_trajectory_derivatives(
+            trajectory_points=new_trajectory.derivs[idx - 1]
+        )
+
+    # Return new trajectory with derivatives
+    return new_trajectory
+
+
+def compute_sin_arc_len(
+    theta: float, amplitude: float = 1.0, angular_freq: float = 1.0
+):
+    """Compute the arc length of a sine wave from 0 to theta
+
+    Args:
+    - theta: input to the sine wave function
+    - amplitude: amplitude of sine wave
+    - angular_freq: angular frequency of sine wave
+
+    Returns:
+    - arc length of the sine wave
+    """
+    m = amplitude**2 / ((1 / angular_freq**2) + amplitude**2)
+    return np.sqrt(1 / angular_freq**2 + amplitude**2) * ellipeinc(
+        angular_freq * theta, m
+    )
+
+
+def inverse_sin_arc_len(
+    arclen: float,
+    amplitude: float = 1.0,
+    angular_freq: float = 1.0,
+    accuracy: float = 4,
+) -> float:
+    """Given arc length of a sine wave from 0 to theta, compute theta
+
+    COMPUTATIONALLY DEMANDING!
+
+    Args:
+    - arclen: arc length used to solve for theta
+    - amplitude: amplitude of sine wave
+    - angular_freq: angular frequency of sine wave
+    - accuracy: theta will be accurate to this number of decimal places
+
+    Returns:
+    - theta: the input to the sine wave that produces the given arc length
+    """
+    # Calculate resolution given accuracy
+    resolution = 1.0
+    for _ in range(0, accuracy + 1):
+        resolution = resolution / 10
+
+    theta = 0.0
+    arclen_computed = 0.0
+    while arclen_computed < arclen:
+        arclen_computed = compute_sin_arc_len(
+            theta=theta, amplitude=amplitude, angular_freq=angular_freq
+        )
+        theta += resolution
+
+    return theta
+
+
+def inverse_sin_arc_len_fast(
+    arclen: float,
+    start_theta: float = 0.0,
+    amplitude: float = 1.0,
+    angular_freq: float = 1.0,
+    accuracy: float = 4,
+) -> float:
+    """Given arc length of a sine wave from 0 to theta, compute theta
+
+    If used in the correct context, can be less computationally demanding than inverse_sin_arc_len
+
+    Args:
+    - arclen: given arc length of a sine wave from 0 to theta, this function computes theta
+    - start_theta: theta starts from here and increments until the correct arc length is achieved
+    - amplitude: amplitude of sine wave
+    - angular_freq: angular frequency of sine wave
+    - accuracy: theta will be accurate to this number of decimal places
+
+    Returns:
+    - theta
+    """
+    # Calculate resolution (the amount by which theta increments at each loop iteration)
+    resolution = 1.0
+    for _ in range(0, accuracy + 1):
+        resolution = resolution / 10
+
+    theta = start_theta
+    arclen_computed = 0.0
+    while arclen_computed < arclen:
+        arclen_computed = compute_sin_arc_len(
+            theta=theta, amplitude=amplitude, angular_freq=angular_freq
+        )
+        theta += resolution
+
+    return theta
+
+
+def create_sin_trajectory(
+    x_distance: float,
+    desired_velocity: float = 1.0,
+    amplitude: float = 1.0,
+    angular_freq: float = 1.0,
+    start_position: np.ndarray = np.zeros(shape=(2, 1)),
+    timestep: float = 0.01,
+    start_time: float = 0.0,
+) -> Trajectory:
+    """Creates a sin wave trajectory (position and time at each point, no derivatives)
+
+    Args:
+    - x_distance: length of sine wave along the x-axis
+    - desired_velocity: desired velocity of trajectory in m/s
+    - amplitude: amplitude of sine wave in meters
+    - angular_freq: angular frequency of the sine wave in rad/m
+    - start_position: start position of the path as a numpy column vector [x,y]^T
+    - timestep: timestep of trajectory in seconds
+    - start_time: when the trajectory starts in seconds
+
+    Returns:
+    - Sin wave trajectory containe in a Trajectory object
+    """
+    # Error handling
+    if timestep < 0.0:
+        print("Invalid timestep. Cannot be negative. Making positive")
+        timestep *= -1
+
+    if np.shape(start_position) != (2, 1):
+        print("Invalid shape for start_position. Modifying to correct shape")
+        start_position = np.array([[start_position.item(0)], [start_position.item(1)]])
+
+    if desired_velocity < 0.0:
+        print("Error: negative desired velocity. Making positive")
+        desired_velocity *= -1
+
+    # Initialize variables
+    points: list[np.ndarray] = []
+    current_time = 0.0
+    current_distance = 0.0
+    total_path_length = compute_sin_arc_len(
+        theta=x_distance, amplitude=amplitude, angular_freq=angular_freq
+    )
+    previous_x = 0.0
+
+    # Create the trajectory point-by-point
+    while current_distance < total_path_length:
+        # Compute how far we have traveled
+        current_distance = desired_velocity * (current_time - start_time)
+
+        # Compute where we are along x-axis
+        current_x = inverse_sin_arc_len_fast(
+            arclen=current_distance,
+            amplitude=amplitude,
+            angular_freq=angular_freq,
+            start_theta=previous_x,
+        )
+        previous_x = current_x
+
+        # Compute trajectory point and add it to a list
+        new_point = np.array(
+            [
+                [current_x],
+                [amplitude * np.sin(angular_freq * current_x)],
+                [current_time],
+            ]
+        )
+        points.append(new_point)
+
+        # Increment time
+        current_time += timestep
+
+    # Add start_position to every point to shift the whole sine wave
+    #   so the start of the sine wave coincides with start_position
+    shifted_points: list[np.ndarray] = []
+    for point in points:
+        shifted_point = np.array(
+            [
+                [point.item(0) + start_position.item(0)],
+                [point.item(1) + start_position.item(1)],
+                [point.item(2)],
+            ]
+        )
+        shifted_points.append(shifted_point)
+
+    trajectory = Trajectory(positions=shifted_points)
+    return trajectory
