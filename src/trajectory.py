@@ -7,7 +7,13 @@ from scipy.special import ellipeinc
 
 @dataclass
 class Trajectory:
-    """Definition of trajectory"""
+    """Definition of trajectory
+
+    Attributes:
+        positions: list of numpy column vectors [x, y, time]^T
+        derivs: keys represent derivative number and values are lists of numpy column vectors
+        [x, y, time]^T
+    """
 
     positions: list[np.ndarray]
     derivs: dict[int, list[np.ndarray]]
