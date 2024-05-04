@@ -1,4 +1,4 @@
-""""""
+"""Trajectory definition and related functions"""
 
 from dataclasses import dataclass
 import numpy as np
@@ -14,7 +14,15 @@ class Trajectory:
 
 
 def get_pos_at_time(trajectory: Trajectory, time: float) -> np.ndarray:
-    """"""
+    """Return the position along the trajectory at the given time.
+
+    Args:
+        trajectory: trajectory to search
+        time: time along the trajectory
+
+    Returns:
+        np.ndarray: numpy column vector [x, y, time]^T
+    """
     if len(trajectory.positions) != 0:
         # Find point with the time value closest to given time
         min_diff = np.abs(time - trajectory.positions[0].item(2))
@@ -27,11 +35,26 @@ def get_pos_at_time(trajectory: Trajectory, time: float) -> np.ndarray:
 
         return closest_point
 
+    # If there are no positions in the trajectory
+    raise ValueError("No positions in trajectory!")
+
 
 def get_deriv_at_time(
     trajectory: Trajectory, time: float, derivative_num: int = 1
 ) -> np.ndarray:
-    """"""
+    """Return the derivative along the trajectory at the given time.
+
+    Args:
+        trajectory: trajectory to search
+        time: time along the trajectory
+        derivative_num: which derivative of the trajectory to search
+
+    Returns:
+        np.ndarray: numpy column vector [x, y, time]^T
+    """
+    if not derivative_num in trajectory.derivs.keys():
+        raise ValueError("Invalid derivative number!")
+
     if len(trajectory.derivs[derivative_num]) != 0:
         # Find point with the time value closest to given time
         min_diff = np.abs(time - trajectory.derivs[derivative_num][0].item(2))
@@ -43,6 +66,9 @@ def get_deriv_at_time(
                 closest_point = point
 
         return closest_point
+
+    # If there are no derivatives in the trajectory
+    raise ValueError("No derivatives in trajectory!")
 
 
 def numerically_differentiate(
@@ -63,7 +89,7 @@ def numerically_differentiate(
     """
     # Error handling
     if prev_point is None and next_point is None:
-        print("Error: to calculate derivative, at least 2 points are needed.")
+        raise ValueError("To calculate derivative, at least 2 points are needed.")
 
     # If previous point is known, calculate previous derivative
     if prev_point is not None:
@@ -106,7 +132,14 @@ def numerically_differentiate(
 def calculate_trajectory_derivatives(
     trajectory_points: list[np.ndarray],
 ) -> list[np.ndarray]:
-    """Calculates the derivative at every point along the trajectory"""
+    """Calculates the derivative at every point along the trajectory
+
+    Args:
+        trajectory_points: list of numpy column vectors [x, y, time]^T
+
+    Returns:
+        list[np.ndarray]: list of numpy column vectors [x, y, time]^T
+    """
     num_points = len(trajectory_points)
 
     derivatives: list[np.ndarray] = []
@@ -141,10 +174,18 @@ def calculate_trajectory_derivatives(
 def auto_calculate_trajectory_derivatives(
     trajectory: Trajectory, num_derivatives: int
 ) -> Trajectory:
-    """Automatically calculates specified number of derivatives for a given trajectory"""
+    """Automatically calculates specified number of derivatives for a given trajectory
+
+    Args:
+        trajectory: trajectory object containing positions at points in time
+        num_derivatives: number of derivatives of the position to calculate at each point
+
+    Returns:
+        Trajectory: trajectory object containing positions and derivatives at each point in time
+    """
     # Error handling
     if num_derivatives < 1:
-        print("Error: num_derivatives must be 1 or greater")
+        raise ValueError("num_derivatives must be 1 or greater")
 
     # Initialize trajectory
     new_trajectory = Trajectory(positions=trajectory.positions, derivs={})
@@ -276,20 +317,17 @@ def create_sin_trajectory(
     - start_time: when the trajectory starts in seconds
 
     Returns:
-    - Sin wave trajectory containe in a Trajectory object
+    - Sin wave trajectory contained in a Trajectory object
     """
     # Error handling
     if timestep < 0.0:
-        print("Invalid timestep. Cannot be negative. Making positive")
-        timestep *= -1
+        raise ValueError("Invalid timestep. Cannot be negative!")
 
     if np.shape(start_position) != (2, 1):
-        print("Invalid shape for start_position. Modifying to correct shape")
-        start_position = np.array([[start_position.item(0)], [start_position.item(1)]])
+        raise ValueError("Invalid shape for start_position!")
 
     if desired_velocity < 0.0:
-        print("Error: negative desired velocity. Making positive")
-        desired_velocity *= -1
+        raise ValueError("Negative desired velocity is not allowed!")
 
     # Initialize variables
     points: list[np.ndarray] = []
