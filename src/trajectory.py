@@ -1,7 +1,4 @@
-"""
-Trajectory:
-
-"""
+""""""
 
 from dataclasses import dataclass
 import numpy as np
@@ -13,7 +10,39 @@ class Trajectory:
     """Definition of trajectory"""
 
     positions: list[np.ndarray]
-    derivs: dict[int, list[np.ndarray]] = {}
+    derivs: dict[int, list[np.ndarray]]
+
+
+def get_pos_at_time(trajectory: Trajectory, time: float) -> np.ndarray:
+    """"""
+    if len(trajectory.positions) != 0:
+        # Find point with the time value closest to given time
+        min_diff = np.abs(time - trajectory.positions[0].item(2))
+        closest_point = trajectory.positions[0]
+        for point in trajectory.positions:
+            diff = np.abs(time - point.item(2))
+            if diff < min_diff:
+                min_diff = diff
+                closest_point = point
+
+        return closest_point
+
+
+def get_deriv_at_time(
+    trajectory: Trajectory, time: float, derivative_num: int = 1
+) -> np.ndarray:
+    """"""
+    if len(trajectory.derivs[derivative_num]) != 0:
+        # Find point with the time value closest to given time
+        min_diff = np.abs(time - trajectory.derivs[derivative_num][0].item(2))
+        closest_point = trajectory.derivs[derivative_num][0]
+        for point in trajectory.derivs[derivative_num]:
+            diff = np.abs(time - point.item(2))
+            if diff < min_diff:
+                min_diff = diff
+                closest_point = point
+
+        return closest_point
 
 
 def numerically_differentiate(
@@ -104,6 +133,8 @@ def calculate_trajectory_derivatives(
 
         derivatives.append(derivative)
 
+        idx += 1
+
     return derivatives
 
 
@@ -116,7 +147,7 @@ def auto_calculate_trajectory_derivatives(
         print("Error: num_derivatives must be 1 or greater")
 
     # Initialize trajectory
-    new_trajectory = Trajectory(positions=trajectory.positions)
+    new_trajectory = Trajectory(positions=trajectory.positions, derivs={})
 
     # Calculate first derivative
     new_trajectory.derivs[1] = calculate_trajectory_derivatives(
@@ -309,5 +340,5 @@ def create_sin_trajectory(
         )
         shifted_points.append(shifted_point)
 
-    trajectory = Trajectory(positions=shifted_points)
+    trajectory = Trajectory(positions=shifted_points, derivs={})
     return trajectory
