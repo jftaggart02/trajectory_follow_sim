@@ -7,7 +7,14 @@ from scipy.special import ellipeinc
 
 @dataclass
 class SinWaveParams:
-    """Params for defining a sine wave in 2D space."""
+    """Params for defining a sine wave in 2D space.
+
+    Attributes:
+        amplitude: amplitude of sine wave (meters)
+        x_distance: distance of sine wave along the x-axis (meters)
+        angular_freq: angular frequency of sine wave (rad/s)
+        start_position: starting position [x, y]^T of sine wave in (meters)
+    """
 
     amplitude: float = 1.0
     x_distance: float = 1.0
@@ -17,12 +24,13 @@ class SinWaveParams:
 
 @dataclass
 class Trajectory:
-    """Definition of trajectory
+    """Definition of trajectory. The trajectory contains positions and derivatives at every point
+    in time.
 
     Attributes:
         positions: list of numpy column vectors [x, y, time]^T
         derivs: keys represent derivative number and values are lists of numpy column vectors
-        [x, y, time]^T
+        [x_val, y_val, time]^T
     """
 
     positions: list[np.ndarray]
@@ -83,7 +91,7 @@ def get_derivative(
         derivative_num: which derivative of the trajectory to search
 
     Returns:
-        np.ndarray: numpy column vector [x, y, time]^T
+        np.ndarray: numpy column vector [x_val, y_val, time]^T
     """
     if not derivative_num in trajectory.derivs.keys():
         raise ValueError("Invalid derivative number!")
@@ -109,7 +117,7 @@ def print_derivatives(trajectory: Trajectory, derivative_num: int) -> None:
 
     Args:
         trajectory: trajectory containing the derivatives to print
-        derivative_num: which derivative of the trajecotry to print
+        derivative_num: which derivative of the trajectory to print
     """
     for point in trajectory.derivs[derivative_num]:
         abs_value = np.linalg.norm(np.array([[point.item(0)], [point.item(1)]]))
@@ -133,12 +141,12 @@ def differentiate_at_point(
     """Numerically calculate the derivative at a trajectory point.
 
     Args:
-    - curr_point: the point to calculate the derivative at
-    - prev_point: a point at the time just before the current time
-    - next_point: a point at the time just after the current time
+        curr_point: the point to calculate the derivative at
+        prev_point: a point at the time just before the current time
+        next_point: a point at the time just after the current time
 
     Returns:
-    - The derivative at the point
+        np.ndarray: the derivative at the point [x_val, y_val, time]^T
     """
     # Error handling
     if prev_point is None and next_point is None:
@@ -188,10 +196,10 @@ def calculate_trajectory_derivative(
     """Calculates the derivative at every point along the trajectory
 
     Args:
-        trajectory_points: list of numpy column vectors [x, y, time]^T
+        trajectory_points: list of points [x, y, time]^T
 
     Returns:
-        list[np.ndarray]: list of numpy column vectors [x, y, time]^T
+        list[np.ndarray]: list of derivatives [x_val, y_val, time]^T
     """
     num_points = len(trajectory_points)
 
@@ -358,16 +366,13 @@ def create_sin_trajectory_no_derivs(
     """Creates a sin wave trajectory (position and time at each point, no derivatives)
 
     Args:
-    - x_distance: length of sine wave along the x-axis
-    - desired_velocity: desired velocity of trajectory in m/s
-    - amplitude: amplitude of sine wave in meters
-    - angular_freq: angular frequency of the sine wave in rad/m
-    - start_position: start position of the path as a numpy column vector [x,y]^T
-    - timestep: timestep of trajectory in seconds
-    - start_time: when the trajectory starts in seconds
+        sin_params: sin wave params
+        desired_velocity: desired velocity of trajectory in m/s
+        timestep: timestep of trajectory in seconds
+        start_time: when the trajectory starts in seconds
 
     Returns:
-    - Sin wave trajectory contained in a Trajectory object
+        Trajectory: sin wave trajectory
     """
     # Error handling
     if timestep < 0.0:
@@ -441,7 +446,17 @@ def create_sin_trajectory(
     start_time: float = 0.0,
     num_derivatives: int = 1,
 ) -> Trajectory:
-    """Creates a sin wave trajectory and the specified number of derivatives of the trajectory"""
+    """Creates a sin wave trajectory and the specified number of derivatives of the trajectory
+
+    Args:
+        sin_params: sin wave params
+        desired_velocity: desired velocity of trajectory in m/s
+        timestep: timestep of trajectory in seconds
+        start_time: when the trajectory starts in seconds
+
+    Returns:
+        Trajectory: sin wave trajectory with derivatives
+    """
     trajectory = create_sin_trajectory_no_derivs(
         sin_params=sin_params,
         desired_velocity=desired_velocity,
