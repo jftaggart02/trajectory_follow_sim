@@ -6,6 +6,16 @@ from scipy.special import ellipeinc
 
 
 @dataclass
+class SinWaveParams:
+    """Params for defining a sine wave in 2D space."""
+
+    amplitude: float = 1.0
+    x_distance: float = 1.0
+    angular_freq: float = 1.0
+    start_position: float = np.zeros(shape=(2, 1))
+
+
+@dataclass
 class Trajectory:
     """Definition of trajectory
 
@@ -45,6 +55,23 @@ def get_pos(trajectory: Trajectory, time: float) -> np.ndarray:
     raise ValueError("No positions in trajectory!")
 
 
+def print_positions(trajectory: Trajectory) -> None:
+    """Debug function. Prints all positions and times along a given trajectory.
+
+    Args:
+        trajectory: trajectory to print
+    """
+    for point in trajectory.positions:
+        print(
+            "x: "
+            + str(point.item(0))
+            + ", y: "
+            + str(point.item(1))
+            + ", t: "
+            + str(point.item(2))
+        )
+
+
 def get_deriv(
     trajectory: Trajectory, time: float, derivative_num: int = 1
 ) -> np.ndarray:
@@ -77,6 +104,27 @@ def get_deriv(
     raise ValueError("No derivatives in trajectory!")
 
 
+def print_derivatives(trajectory: Trajectory, derivative_num: int) -> None:
+    """Debug function. Prints the values, times, and norms of all derivatives in a trajectory
+
+    Args:
+        trajectory: trajectory containing the derivatives to print
+        derivative_num: which derivative of the trajecotry to print
+    """
+    for point in trajectory.derivs[derivative_num]:
+        abs_value = np.linalg.norm(np.array([[point.item(0)], [point.item(1)]]))
+        print(
+            "x: "
+            + str(point.item(0))
+            + ", y: "
+            + str(point.item(1))
+            + ", t: "
+            + str(point.item(2))
+            + ", abs: "
+            + str(abs_value)
+        )
+
+
 def differentiate_at_point(
     curr_point: np.ndarray,
     prev_point: np.ndarray = None,
@@ -88,7 +136,6 @@ def differentiate_at_point(
     - curr_point: the point to calculate the derivative at
     - prev_point: a point at the time just before the current time
     - next_point: a point at the time just after the current time
-    - derivative_number: which derivative is being taken (1 = 1st, 2 = 2nd)
 
     Returns:
     - The derivative at the point
@@ -303,11 +350,8 @@ def inverse_sin_arc_len_fast(
 
 
 def create_sin_trajectory(
-    x_distance: float,
+    sin_params: SinWaveParams,
     desired_velocity: float = 1.0,
-    amplitude: float = 1.0,
-    angular_freq: float = 1.0,
-    start_position: np.ndarray = np.zeros(shape=(2, 1)),
     timestep: float = 0.01,
     start_time: float = 0.0,
 ) -> Trajectory:
@@ -329,7 +373,7 @@ def create_sin_trajectory(
     if timestep < 0.0:
         raise ValueError("Invalid timestep. Cannot be negative!")
 
-    if np.shape(start_position) != (2, 1):
+    if np.shape(sin_params.start_position) != (2, 1):
         raise ValueError("Invalid shape for start_position!")
 
     if desired_velocity < 0.0:
@@ -340,7 +384,9 @@ def create_sin_trajectory(
     current_time = 0.0
     current_distance = 0.0
     total_path_length = compute_sin_arc_len(
-        theta=x_distance, amplitude=amplitude, angular_freq=angular_freq
+        theta=sin_params.x_distance,
+        amplitude=sin_params.amplitude,
+        angular_freq=sin_params.angular_freq,
     )
     previous_x = 0.0
 
@@ -352,8 +398,8 @@ def create_sin_trajectory(
         # Compute where we are along x-axis
         current_x = inverse_sin_arc_len_fast(
             arclen=current_distance,
-            amplitude=amplitude,
-            angular_freq=angular_freq,
+            amplitude=sin_params.amplitude,
+            angular_freq=sin_params.angular_freq,
             start_theta=previous_x,
         )
         previous_x = current_x
@@ -362,7 +408,7 @@ def create_sin_trajectory(
         new_point = np.array(
             [
                 [current_x],
-                [amplitude * np.sin(angular_freq * current_x)],
+                [sin_params.amplitude * np.sin(sin_params.angular_freq * current_x)],
                 [current_time],
             ]
         )
@@ -377,8 +423,8 @@ def create_sin_trajectory(
     for point in points:
         shifted_point = np.array(
             [
-                [point.item(0) + start_position.item(0)],
-                [point.item(1) + start_position.item(1)],
+                [point.item(0) + sin_params.start_position.item(0)],
+                [point.item(1) + sin_params.start_position.item(1)],
                 [point.item(2)],
             ]
         )
@@ -386,3 +432,25 @@ def create_sin_trajectory(
 
     trajectory = Trajectory(positions=shifted_points, derivs={})
     return trajectory
+
+
+def create_sin_trajectory_w_derivs(
+    sin_params: SinWaveParams,
+    desired_velocity: float = 1.0,
+    timestep: float = 0.01,
+    start_time: float = 0.0,
+    num_derivatives: int = 1,
+) -> Trajectory:
+    """Creates a sin wave trajectory and the specified number of derivatives of the trajectory"""
+    trajectory = create_sin_trajectory(
+        sin_params=sin_params,
+        desired_velocity=desired_velocity,
+        timestep=timestep,
+        start_time=start_time,
+    )
+
+    trajectory_w_derivs = auto_calculate_derivatives(
+        trajectory=trajectory, num_derivatives=num_derivatives
+    )
+
+    return trajectory_w_derivs
