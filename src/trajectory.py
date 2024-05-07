@@ -19,7 +19,7 @@ class Trajectory:
     derivs: dict[int, list[np.ndarray]]
 
 
-def get_pos_at_time(trajectory: Trajectory, time: float) -> np.ndarray:
+def get_pos(trajectory: Trajectory, time: float) -> np.ndarray:
     """Return the position along the trajectory at the given time.
 
     Args:
@@ -45,7 +45,7 @@ def get_pos_at_time(trajectory: Trajectory, time: float) -> np.ndarray:
     raise ValueError("No positions in trajectory!")
 
 
-def get_deriv_at_time(
+def get_deriv(
     trajectory: Trajectory, time: float, derivative_num: int = 1
 ) -> np.ndarray:
     """Return the derivative along the trajectory at the given time.
@@ -77,7 +77,7 @@ def get_deriv_at_time(
     raise ValueError("No derivatives in trajectory!")
 
 
-def numerically_differentiate(
+def differentiate_at_point(
     curr_point: np.ndarray,
     prev_point: np.ndarray = None,
     next_point: np.ndarray = None,
@@ -135,7 +135,7 @@ def numerically_differentiate(
     return derivative_with_time
 
 
-def calculate_trajectory_derivatives(
+def calculate_trajectory_derivative(
     trajectory_points: list[np.ndarray],
 ) -> list[np.ndarray]:
     """Calculates the derivative at every point along the trajectory
@@ -166,7 +166,7 @@ def calculate_trajectory_derivatives(
             next_point = trajectory_points[idx + 1]
             prev_point = trajectory_points[idx - 1]
 
-        derivative = numerically_differentiate(
+        derivative = differentiate_at_point(
             curr_point=curr_point, next_point=next_point, prev_point=prev_point
         )
 
@@ -177,7 +177,7 @@ def calculate_trajectory_derivatives(
     return derivatives
 
 
-def auto_calculate_trajectory_derivatives(
+def auto_calculate_derivatives(
     trajectory: Trajectory, num_derivatives: int
 ) -> Trajectory:
     """Automatically calculates specified number of derivatives for a given trajectory
@@ -197,13 +197,13 @@ def auto_calculate_trajectory_derivatives(
     new_trajectory = Trajectory(positions=trajectory.positions, derivs={})
 
     # Calculate first derivative
-    new_trajectory.derivs[1] = calculate_trajectory_derivatives(
+    new_trajectory.derivs[1] = calculate_trajectory_derivative(
         trajectory_points=new_trajectory.positions
     )
 
     # Calculate second and higher derivatives
     for idx in range(2, num_derivatives + 1):
-        new_trajectory.derivs[idx] = calculate_trajectory_derivatives(
+        new_trajectory.derivs[idx] = calculate_trajectory_derivative(
             trajectory_points=new_trajectory.derivs[idx - 1]
         )
 

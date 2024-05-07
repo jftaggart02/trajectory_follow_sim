@@ -2,4 +2,4 @@
 */__pycache__
 
 # Ignore test file
-test.py
+src/test.py
