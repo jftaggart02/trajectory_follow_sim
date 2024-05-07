@@ -29,7 +29,7 @@ class Trajectory:
     derivs: dict[int, list[np.ndarray]]
 
 
-def get_pos(trajectory: Trajectory, time: float) -> np.ndarray:
+def get_position(trajectory: Trajectory, time: float) -> np.ndarray:
     """Return the position along the trajectory at the given time.
 
     Args:
@@ -72,7 +72,7 @@ def print_positions(trajectory: Trajectory) -> None:
         )
 
 
-def get_deriv(
+def get_derivative(
     trajectory: Trajectory, time: float, derivative_num: int = 1
 ) -> np.ndarray:
     """Return the derivative along the trajectory at the given time.
@@ -349,7 +349,7 @@ def inverse_sin_arc_len_fast(
     return theta
 
 
-def create_sin_trajectory(
+def create_sin_trajectory_no_derivs(
     sin_params: SinWaveParams,
     desired_velocity: float = 1.0,
     timestep: float = 0.01,
@@ -434,7 +434,7 @@ def create_sin_trajectory(
     return trajectory
 
 
-def create_sin_trajectory_w_derivs(
+def create_sin_trajectory(
     sin_params: SinWaveParams,
     desired_velocity: float = 1.0,
     timestep: float = 0.01,
@@ -442,7 +442,7 @@ def create_sin_trajectory_w_derivs(
     num_derivatives: int = 1,
 ) -> Trajectory:
     """Creates a sin wave trajectory and the specified number of derivatives of the trajectory"""
-    trajectory = create_sin_trajectory(
+    trajectory = create_sin_trajectory_no_derivs(
         sin_params=sin_params,
         desired_velocity=desired_velocity,
         timestep=timestep,
