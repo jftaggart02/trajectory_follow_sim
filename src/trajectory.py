@@ -45,7 +45,7 @@ def get_position(trajectory: Trajectory, time: float) -> np.ndarray:
         time: time along the trajectory
 
     Returns:
-        np.ndarray: numpy column vector [x, y, time]^T
+        np.ndarray: numpy column vector [x, y]^T
     """
     if len(trajectory.positions) != 0:
         # Find point with the time value closest to given time
@@ -57,7 +57,7 @@ def get_position(trajectory: Trajectory, time: float) -> np.ndarray:
                 min_diff = diff
                 closest_point = point
 
-        return closest_point
+        return np.array([[closest_point.item(0)], [closest_point.item(1)]])
 
     # If there are no positions in the trajectory
     raise ValueError("No positions in trajectory!")
@@ -91,7 +91,7 @@ def get_derivative(
         derivative_num: which derivative of the trajectory to search
 
     Returns:
-        np.ndarray: numpy column vector [x_val, y_val, time]^T
+        np.ndarray: numpy column vector [x_val, y_val]^T
     """
     if not derivative_num in trajectory.derivs.keys():
         raise ValueError("Invalid derivative number!")
@@ -106,7 +106,7 @@ def get_derivative(
                 min_diff = diff
                 closest_point = point
 
-        return closest_point
+        return np.array([[closest_point.item(0)], [closest_point.item(1)]])
 
     # If there are no derivatives in the trajectory
     raise ValueError("No derivatives in trajectory!")
