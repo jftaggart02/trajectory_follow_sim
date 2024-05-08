@@ -1,4 +1,4 @@
-"""Definition of Trajectory object and related functions"""
+"""Old definition of Trajectory object and related functions using OOP"""
 
 import numpy as np
 import numpy.typing as npt
