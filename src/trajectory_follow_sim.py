@@ -1,21 +1,22 @@
 """Simulates a robot following a defined trajectory"""
 
 import numpy as np
+import matplotlib.pyplot as plt
 
-from sim_params import SimParams, TrajectoryCntrlParams
+from sim_params import SimParams, TrajectoryCntrlParams, CntrlType
 from trajectory import Trajectory, get_position, get_derivative
 
 
 def input_output_cntrl(
-    time: float, state: np.ndarray, deriv: np.ndarray, sim_params: SimParams
+    time: float, state: np.ndarray, sim_params: SimParams
 ) -> tuple[float, float]:
     """Given vehicle state and trajectory information, return velocity commands using
     input/output control.
 
     Args:
         time: current time
-        state: current robot state
-        deriv: current robot derivatives
+        state: current robot state [x, y, theta]^T
+        deriv: current robot derivatives (d/dt)[x, y, theta]^T
         sim_params: trajectory, timestep, and control params
 
     Returns:
@@ -63,14 +64,15 @@ def dynamic_feedback_cntrl(
     deriv: np.ndarray,
     sim_params: SimParams,
     vd_prev: float,
+    divide_by_zero_tolerance: float = 0.01,
 ) -> tuple[float, float]:
     """Given vehicle state and trajectory information, return velocity commands using
     dynamic feedback control.
 
     Args:
         time: current time
-        state: current robot state
-        deriv: current robot derivatives
+        state: current robot state [x, y, theta]^T
+        deriv: current robot derivatives (d/dt)[x, y, theta]^T
         sim_params: trajectory, timestep, and control params
         vd_prev: previous desired velocity
 
@@ -98,24 +100,134 @@ def dynamic_feedback_cntrl(
         - sim_params.cntrl_params.derivative_gain * (robot_veloc - traj_veloc)
     )
 
-    # Need to implement divide by zero error handling
-    print("Need to implement!")
-    matrix = np.array(
-        [
-            [np.cos(robot_theta), np.sin(robot_theta)],
+    # Calculate control inputs, keeping in mind that there will be a divide by zero error if
+    # robot_veloc_scalar is around 0.0
+    if np.abs(robot_veloc_scalar) > divide_by_zero_tolerance:
+        matrix = np.array(
             [
-                -(1 / robot_veloc_scalar) * np.sin(robot_theta),
-                (1 / robot_veloc_scalar) * np.cos(robot_theta),
-            ],
-        ]
-    )
+                [np.cos(robot_theta), np.sin(robot_theta)],
+                [
+                    -(1 / robot_veloc_scalar) * np.sin(robot_theta),
+                    (1 / robot_veloc_scalar) * np.cos(robot_theta),
+                ],
+            ]
+        )
 
-    # Calculate control inputs with acceleration [desired_accel_scalar, desired_angular_veloc]^T
-    control_input_with_accel = matrix @ desired_accel
-    desired_accel_scalar = control_input_with_accel.item(0)
-    desired_angular_veloc = control_input_with_accel.item(1)
+        # Calculate control inputs with acceleration [desired_accel_scalar, desired_angular_veloc]^T
+        control_input_with_accel = matrix @ desired_accel
+        desired_accel_scalar = control_input_with_accel.item(0)
+        desired_angular_veloc = control_input_with_accel.item(1)
 
-    # Calculate desired velocity using desired acceleration
+        # Calculate desired velocity using desired acceleration
+        desired_veloc = vd_prev + desired_accel_scalar * sim_params.timestep
+
+        return (desired_veloc, desired_angular_veloc)
+
+    # Elif np.abs(robot_veloc_scalar) < divide_by_zero_tolerance:
+    #   Get the robot moving. Once the robot's moving a little bit, then we get rid of the divide
+    #   by zero issue.
+    desired_accel_scalar = np.linalg.norm(desired_accel)
+
     desired_veloc = vd_prev + desired_accel_scalar * sim_params.timestep
 
+    desired_angular_veloc = 0.0
+
     return (desired_veloc, desired_angular_veloc)
+
+
+def update_state(
+    sim_params: SimParams,
+    curr_state: np.ndarray,
+    curr_deriv: np.ndarray,
+    curr_time: float,
+    vd_prev: float,
+) -> tuple[np.ndarray, np.ndarray, float, float]:
+    """Update the state of the vehicle assuming simple unicycle model.
+
+    Args:
+        sim_params: simulation parameters
+        curr_state: current vehicle state
+        curr_deriv: current vehicle derivatives
+        curr_time: current time
+        vd_prev: value of vd calculated during previous iteration
+
+    Returns:
+        (np.ndarray, np.ndarray, float, float): next state, next derivatives, next time, and
+        vd calculated during this iteration
+    """
+    # Calculate control inputs
+    if sim_params.cntrl_params.control_method == CntrlType.DYNAMIC_FEEDBACK:
+        (vd, wd) = dynamic_feedback_cntrl(
+            time=curr_time,
+            state=curr_state,
+            deriv=curr_deriv,
+            sim_params=sim_params,
+            vd_prev=vd_prev,
+        )
+    else:
+        (vd, wd) = input_output_cntrl(
+            time=curr_time, state=curr_state, sim_params=sim_params
+        )
+
+    # Calculate derivatives and update state
+    theta = curr_state.item(2)
+    next_deriv = np.array([[vd * np.cos(theta)], [vd * np.sin(theta)], [wd]])
+    next_state = curr_state + next_deriv * sim_params.timestep
+    next_time = curr_time + sim_params.timestep
+
+    return (next_state, next_deriv, next_time, vd)
+
+
+def simulate(sim_params: SimParams, end_time: float) -> list[np.ndarray]:
+    """Simulate a robot following a trajectory given sim params.
+
+    Args:
+        sim_params: simulation parameters
+        end_time: time to end the simulation at
+
+    Returns:
+        list[np.ndarray]: a list of the robot's states throughout the simulation
+    """
+    # Initialize variables
+    curr_state = sim_params.initial_state
+    curr_deriv = sim_params.initial_deriv
+    curr_time = 0.0
+    vd_prev = 0.0
+
+    state_log = []
+
+    # Log the initial state
+    state_log.append(curr_state)
+
+    while curr_time <= end_time:
+        # Calculate the next state using the current state
+        (curr_state, curr_deriv, curr_time, vd_prev) = update_state(
+            sim_params=sim_params,
+            curr_state=curr_state,
+            curr_deriv=curr_deriv,
+            curr_time=curr_time,
+            vd_prev=vd_prev,
+        )
+
+        # Log the next state
+        state_log.append(curr_state)
+
+    return state_log
+
+
+def plot_simulation(sim_params: SimParams, state_log: list[np.ndarray]) -> None:
+    """Given a list of robot states and the desired trajectory, plot the
+    robot following the trajectory.
+
+    Args:
+        sim_params: desired trajectory, sim timestep, and other sim params
+        state_log: list of robot states
+    """
+    fig = plt.figure()
+    ax = fig.add_subplot()
+
+    xs = []
+    ys = []
+
+    for state in state_log:
+        xs
