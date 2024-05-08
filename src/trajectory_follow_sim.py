@@ -1,4 +1,4 @@
-"""Simulates a robot following a defined trajectory"""
+"""Simulates a robot following a defined trajectory."""
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -48,6 +48,95 @@ def input_output_cntrl(
     # Calculate desired velocity
     goal_vector = traj_veloc - sim_params.cntrl_params.prop_gain * (
         point_location - traj_pos
+    )
+
+    control_inputs = matrix @ goal_vector
+
+    vd = control_inputs.item(0)
+    wd = control_inputs.item(1)
+
+    return (vd, wd)
+
+
+def input_output_cntrl_zero_error(
+    time: float,
+    state: np.ndarray,
+    sim_params: SimParams,
+    divide_by_zero_tolerance: float = 0.01,
+) -> tuple[float, float]:
+    """Given vehicle state and trajectory information, return velocity commands using
+    input/output control with zero error.
+
+    Args:
+        time: current time
+        state: current robot state [x, y, theta]^T
+        deriv: current robot derivatives (d/dt)[x, y, theta]^T
+        sim_params: trajectory, timestep, and control params
+
+    Returns:
+        (vd, wd): desired velocity and angular velocity
+    """
+    # Initialize Variables
+    traj_pos = get_position(trajectory=sim_params.trajectory, time=time)
+    traj_veloc = get_derivative(
+        trajectory=sim_params.trajectory, time=time, derivative_num=1
+    )
+    traj_accel = get_derivative(
+        trajectory=sim_params.trajectory, time=time, derivative_num=2
+    )
+
+    #   Remap trajectory
+    traj_veloc_x = traj_veloc.item(0)
+    traj_veloc_y = traj_veloc.item(1)
+    traj_theta = np.arctan2(traj_veloc_y, traj_veloc_x)
+    traj_pos_remap = traj_pos + sim_params.cntrl_params.point_distance * np.array(
+        [[np.cos(traj_theta)], [np.sin(traj_theta)]]
+    )
+
+    traj_vd = np.linalg.norm(traj_veloc)
+    traj_accel_x = traj_accel.item(0)
+    traj_accel_y = traj_accel.item(1)
+    if np.abs(traj_vd) > divide_by_zero_tolerance:
+        traj_wd = (traj_veloc_x * traj_accel_y - traj_veloc_y * traj_accel_x) / (
+            traj_vd**2
+        )
+    else:
+        traj_wd = 0.0
+
+    remap_matrix = np.array(
+        [
+            [
+                np.cos(traj_theta),
+                -sim_params.cntrl_params.point_distance * np.sin(traj_theta),
+            ],
+            [
+                np.sin(traj_theta),
+                sim_params.cntrl_params.point_distance * np.cos(traj_theta),
+            ],
+        ]
+    )
+    traj_veloc_remap = remap_matrix @ np.array([[traj_vd], [traj_wd]])
+
+    robot_pos = np.array([[state.item(0)], [state.item(1)]])
+    robot_theta = state.item(2)
+
+    matrix = np.array(
+        [
+            [np.cos(robot_theta), np.sin(robot_theta)],
+            [
+                -(1 / sim_params.cntrl_params.point_distance) * np.sin(robot_theta),
+                (1 / sim_params.cntrl_params.point_distance) * np.cos(robot_theta),
+            ],
+        ]
+    )
+
+    point_location = robot_pos + sim_params.cntrl_params.point_distance * np.array(
+        [[np.cos(robot_theta)], [np.sin(robot_theta)]]
+    )
+
+    # Calculate desired velocity
+    goal_vector = traj_veloc_remap - sim_params.cntrl_params.prop_gain * (
+        point_location - traj_pos_remap
     )
 
     control_inputs = matrix @ goal_vector
@@ -163,6 +252,10 @@ def update_state(
             deriv=curr_deriv,
             sim_params=sim_params,
             vd_prev=vd_prev,
+        )
+    elif sim_params.cntrl_params.control_method == CntrlType.INPUT_OUTPUT_ZERO_ERROR:
+        (vd, wd) = input_output_cntrl_zero_error(
+            time=curr_time, state=curr_state, sim_params=sim_params
         )
     else:
         (vd, wd) = input_output_cntrl(

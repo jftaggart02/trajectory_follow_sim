@@ -1,4 +1,4 @@
-"""Definition of data struct for sim params. Also contains default param values."""
+"""Definition of data struct for sim params."""
 
 from enum import Enum
 from dataclasses import dataclass
@@ -13,6 +13,7 @@ class CntrlType(Enum):
 
     INPUT_OUTPUT = 1
     DYNAMIC_FEEDBACK = 2
+    INPUT_OUTPUT_ZERO_ERROR = 3
 
 
 @dataclass
