@@ -3,8 +3,8 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-from sim_params import SimParams, TrajectoryCntrlParams, CntrlType
-from trajectory import Trajectory, get_position, get_derivative
+from sim_params import SimParams, CntrlType
+from trajectory import get_position, get_derivative
 
 
 def input_output_cntrl(
@@ -236,7 +236,7 @@ def plot_simulation(sim_params: SimParams, state_log: list[np.ndarray]) -> None:
         xs.append(position.item(0))
         ys.append(position.item(1))
 
-    ax.scatter(x=xs, y=ys)
+    ax.scatter(x=xs, y=ys, s=1, c="#034efc")
 
     # Plot the vehicle trajectory
     xs = []
@@ -246,6 +246,6 @@ def plot_simulation(sim_params: SimParams, state_log: list[np.ndarray]) -> None:
         xs.append(state.item(0))
         ys.append(state.item(1))
 
-    ax.scatter(x=xs, y=ys)
+    ax.scatter(x=xs, y=ys, s=1, c="#fc4903")
 
     plt.show()
