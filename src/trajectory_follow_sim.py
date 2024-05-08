@@ -225,9 +225,27 @@ def plot_simulation(sim_params: SimParams, state_log: list[np.ndarray]) -> None:
     """
     fig = plt.figure()
     ax = fig.add_subplot()
+    ax.set_xlabel("x_position")
+    ax.set_ylabel("y_position")
 
+    # Plot the desired trajectory
+    xs = []
+    ys = []
+
+    for position in sim_params.trajectory.positions:
+        xs.append(position.item(0))
+        ys.append(position.item(1))
+
+    ax.scatter(x=xs, y=ys)
+
+    # Plot the vehicle trajectory
     xs = []
     ys = []
 
     for state in state_log:
-        xs
+        xs.append(state.item(0))
+        ys.append(state.item(1))
+
+    ax.scatter(x=xs, y=ys)
+
+    plt.show()
