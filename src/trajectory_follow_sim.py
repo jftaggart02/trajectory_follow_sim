@@ -22,15 +22,17 @@ def input_output_cntrl(
     Returns:
         (vd, wd): desired velocity and angular velocity
     """
-    # Initialize Variables
+    # Extract trajectory position and velocity
     traj_pos = get_position(trajectory=sim_params.trajectory, time=time)
     traj_veloc = get_derivative(
         trajectory=sim_params.trajectory, time=time, derivative_num=1
     )
 
+    # Extract robot position and angle
     robot_pos = np.array([[state.item(0)], [state.item(1)]])
     robot_theta = state.item(2)
 
+    # Create matrix for converting goal vector to control inputs
     matrix = np.array(
         [
             [np.cos(robot_theta), np.sin(robot_theta)],
@@ -41,15 +43,17 @@ def input_output_cntrl(
         ]
     )
 
+    # Calculate point location
     point_location = robot_pos + sim_params.cntrl_params.point_distance * np.array(
         [[np.cos(robot_theta)], [np.sin(robot_theta)]]
     )
 
-    # Calculate desired velocity
+    # Calculate goal vector
     goal_vector = traj_veloc - sim_params.cntrl_params.prop_gain * (
         point_location - traj_pos
     )
 
+    # Convert goal vector to control inputs
     control_inputs = matrix @ goal_vector
 
     vd = control_inputs.item(0)
@@ -76,7 +80,7 @@ def input_output_cntrl_zero_error(
     Returns:
         (vd, wd): desired velocity and angular velocity
     """
-    # Initialize Variables
+    # Extract trajectory position and derivatives
     traj_pos = get_position(trajectory=sim_params.trajectory, time=time)
     traj_veloc = get_derivative(
         trajectory=sim_params.trajectory, time=time, derivative_num=1
@@ -85,7 +89,7 @@ def input_output_cntrl_zero_error(
         trajectory=sim_params.trajectory, time=time, derivative_num=2
     )
 
-    #   Remap trajectory
+    # Remap trajectory
     traj_veloc_x = traj_veloc.item(0)
     traj_veloc_y = traj_veloc.item(1)
     traj_theta = np.arctan2(traj_veloc_y, traj_veloc_x)
@@ -96,6 +100,7 @@ def input_output_cntrl_zero_error(
     traj_vd = np.linalg.norm(traj_veloc)
     traj_accel_x = traj_accel.item(0)
     traj_accel_y = traj_accel.item(1)
+    # Be careful to avoid divide by zero error
     if np.abs(traj_vd) > divide_by_zero_tolerance:
         traj_wd = (traj_veloc_x * traj_accel_y - traj_veloc_y * traj_accel_x) / (
             traj_vd**2
@@ -117,9 +122,11 @@ def input_output_cntrl_zero_error(
     )
     traj_veloc_remap = remap_matrix @ np.array([[traj_vd], [traj_wd]])
 
+    # Extract robot position and orientation
     robot_pos = np.array([[state.item(0)], [state.item(1)]])
     robot_theta = state.item(2)
 
+    # Create matrix for converting goal vector to control inputs
     matrix = np.array(
         [
             [np.cos(robot_theta), np.sin(robot_theta)],
@@ -130,15 +137,17 @@ def input_output_cntrl_zero_error(
         ]
     )
 
+    # Calculate point location
     point_location = robot_pos + sim_params.cntrl_params.point_distance * np.array(
         [[np.cos(robot_theta)], [np.sin(robot_theta)]]
     )
 
-    # Calculate desired velocity
+    # Calculate goal vector using remapped trajectory position and velocity
     goal_vector = traj_veloc_remap - sim_params.cntrl_params.prop_gain * (
         point_location - traj_pos_remap
     )
 
+    # Calculate control inputs using the goal vector
     control_inputs = matrix @ goal_vector
 
     vd = control_inputs.item(0)
