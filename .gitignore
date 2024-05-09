@@ -1,8 +1,5 @@
 # Ignore pycache directories
 */__pycache__
 
-# Ignore test file
-src/test.py
-
 # Ignore venv
 /venv
