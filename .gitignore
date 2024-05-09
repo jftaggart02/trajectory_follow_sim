@@ -3,3 +3,9 @@
 
 # Ignore venv
 /venv
+
+# Ignore egg info
+/trajectory_follow_sim.egg-info
+
+# Ignore dist
+/dist
