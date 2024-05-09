@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools >= 61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trajectory_follow_sim"
+version = 1.0.0
+requires-python = ">= 3.10"
+authors = [
+  {name = "Joshua Taggart", email = "joshua.taggart@usu.edu"},
+]
+maintainers = [
+  {name = "Joshua Taggart", email = "joshua.taggart@usu.edu"}
+]
+description = "Simulates a robot following a trajectory."
+readme = "README.md"
+keywords = ["robot", "robotics", "trajectory"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.10"
+]
+
+[project.urls]
+Repository = "https://gitlab.com/utahstate/droge-robotics/sandbox/josh-taggart/trajectory_follow_sim"
+

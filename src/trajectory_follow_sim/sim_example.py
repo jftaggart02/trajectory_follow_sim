@@ -2,9 +2,9 @@
 
 import numpy as np
 
-from sim import simulate_and_animate, auto_graph_scale
-from trajectory import SinWaveParams, create_sin_trajectory
-from sim_params import TrajectoryCntrlParams, SimParams, CntrlType, PlotParams
+from trajectory_follow_sim.sim import simulate_and_animate, auto_graph_scale
+from trajectory_follow_sim.trajectory import SinWaveParams, create_sin_trajectory
+from trajectory_follow_sim.sim_params import TrajectoryCntrlParams, SimParams, CntrlType, PlotParams
 
 
 def sim_example():

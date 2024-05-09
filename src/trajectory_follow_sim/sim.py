@@ -5,8 +5,8 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
 
-from sim_params import SimParams, CntrlType, PlotParams
-from trajectory import get_position, get_derivative, Trajectory
+from trajectory_follow_sim.sim_params import SimParams, CntrlType, PlotParams
+from trajectory_follow_sim.trajectory import get_position, get_derivative, Trajectory
 
 
 def input_output_cntrl(

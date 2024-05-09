@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from trajectory import Trajectory
+from trajectory_follow_sim.trajectory import Trajectory
 
 
 class CntrlType(Enum):
