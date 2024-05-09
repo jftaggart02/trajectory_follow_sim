@@ -3,3 +3,6 @@
 
 # Ignore test file
 src/test.py
+
+# Ignore venv
+/venv

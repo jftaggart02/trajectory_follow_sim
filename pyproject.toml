@@ -19,6 +19,10 @@ classifiers = [
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3.10"
 ]
+dependencies = [
+    "numpy==1.26.4",
+    "matplotlib==3.8.4"
+]
 
 [project.urls]
 Repository = "https://gitlab.com/utahstate/droge-robotics/sandbox/josh-taggart/trajectory_follow_sim"
