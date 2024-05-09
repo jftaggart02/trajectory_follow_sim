@@ -280,12 +280,11 @@ def update_state(
     return (next_state, next_deriv, next_time, vd)
 
 
-def simulate(sim_params: SimParams, end_time: float) -> list[np.ndarray]:
+def simulate(sim_params: SimParams) -> list[np.ndarray]:
     """Simulate a robot following a trajectory given sim params.
 
     Args:
         sim_params: simulation parameters
-        end_time: time to end the simulation at
 
     Returns:
         list[np.ndarray]: a list of the robot's states throughout the simulation
@@ -301,7 +300,7 @@ def simulate(sim_params: SimParams, end_time: float) -> list[np.ndarray]:
     # Log the initial state
     state_log.append(curr_state)
 
-    while curr_time <= end_time:
+    while curr_time <= sim_params.duration:
         # Calculate the next state using the current state
         (curr_state, curr_deriv, curr_time, vd_prev) = update_state(
             sim_params=sim_params,
@@ -351,3 +350,13 @@ def plot_simulation(sim_params: SimParams, state_log: list[np.ndarray]) -> None:
     ax.scatter(x=xs, y=ys, s=1, c="#fc4903")
 
     plt.show()
+
+
+def simulate_and_plot(sim_params: SimParams) -> None:
+    """Simulates the robot following the trajectory and plots the results.
+
+    Args:
+        sim_params: simulation parameters
+    """
+    state_log = simulate(sim_params=sim_params)
+    plot_simulation(sim_params=sim_params, state_log=state_log)
