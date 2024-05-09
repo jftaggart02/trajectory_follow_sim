@@ -460,13 +460,14 @@ def simulate_and_animate(sim_params: SimParams, plot_params: PlotParams) -> None
 
 
 def auto_graph_scale(
-    trajectory: Trajectory, initial_state: np.ndarray
+    trajectory: Trajectory, initial_state: np.ndarray, padding: float = 10.0
 ) -> tuple[tuple[float, float], tuple[float, float]]:
     """Auto generates graph scale based on trajectory and robot initial position
 
     Args:
         trajectory: trajectory to search
         initial_state: initial position of robot
+        padding: how much padding to add to the edges (percentage)
 
     Returns:
         ((float, float),(float, float)): ((min x, max x),(min y, max y))
@@ -509,5 +510,14 @@ def auto_graph_scale(
     elif delta_y > delta_x:
         max_x += delta_x / 2
         min_x -= delta_x / 2
+
+    # Add 10% padding around the square
+    delta_x = max_x - min_x
+    padding_amount = delta_x * (padding / 100)
+
+    max_x += padding_amount
+    min_x -= padding_amount
+    max_y += padding_amount
+    min_y -= padding_amount
 
     return ((min_x, max_x), (min_y, max_y))
