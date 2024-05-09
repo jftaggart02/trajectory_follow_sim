@@ -1,5 +1,6 @@
 """Simulates a robot following a defined trajectory."""
 
+import time as pytime
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
@@ -296,6 +297,10 @@ def simulate(sim_params: SimParams) -> list[np.ndarray]:
     Returns:
         list[np.ndarray]: a list of the robot's states throughout the simulation
     """
+    # Start timer
+    print("Starting simulation...")
+    start_time = pytime.time()
+
     # Initialize variables
     curr_state = sim_params.initial_state
     curr_deriv = sim_params.initial_deriv
@@ -319,6 +324,11 @@ def simulate(sim_params: SimParams) -> list[np.ndarray]:
 
         # Log the next state
         state_log.append(curr_state)
+
+    # End timer
+    end_time = pytime.time()
+    elapsed_time = round(end_time - start_time, 3)
+    print("Simulation ended. Elapsed time: " + str(elapsed_time) + " seconds.")
 
     return state_log
 
@@ -381,6 +391,8 @@ def animate_simulation(
         sim_params: simulation parameters
         state_log: list of robot states [x, y, theta]^T
     """
+    print("Starting animation...")
+
     # Convert refresh rate to plot skipping rate
     skipping_rate = np.rint(1 / (plot_params.refresh_rate * sim_params.timestep))
     skipping_rate = int(skipping_rate)
@@ -444,6 +456,7 @@ def animate_simulation(
         repeat=False,
     )
     plt.show()
+    print("Animation closed.")
 
 
 def simulate_and_animate(sim_params: SimParams, plot_params: PlotParams) -> None:
@@ -454,6 +467,7 @@ def simulate_and_animate(sim_params: SimParams, plot_params: PlotParams) -> None
         plot_params: plotting parameters
     """
     state_log = simulate(sim_params=sim_params)
+
     animate_simulation(
         plot_params=plot_params, sim_params=sim_params, state_log=state_log
     )

@@ -8,7 +8,7 @@ from sim_params import TrajectoryCntrlParams, SimParams, CntrlType, PlotParams
 
 
 def sim_example():
-    """As an example, sets up parameters and runs the sim."""
+    """As an example, set up parameters and run the sim."""
     # Define sin wave params for trajectory
     sin_params = SinWaveParams(
         amplitude=2.0,
