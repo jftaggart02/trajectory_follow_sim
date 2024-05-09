@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "trajectory_follow_sim"
-version = "1.0.0"
+version = "0.0.2"
 requires-python = ">= 3.10"
 authors = [
   {name = "Joshua Taggart", email = "joshua.taggart@usu.edu"},
@@ -20,8 +20,9 @@ classifiers = [
     "Programming Language :: Python :: 3.10"
 ]
 dependencies = [
-    "numpy==1.26.4",
-    "matplotlib==3.8.4"
+    "matplotlib",
+    "numpy",
+    "scipy"
 ]
 
 [project.urls]
