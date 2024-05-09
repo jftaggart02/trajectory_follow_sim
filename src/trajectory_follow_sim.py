@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
 
 from sim_params import SimParams, CntrlType, PlotParams
-from trajectory import get_position, get_derivative
+from trajectory import get_position, get_derivative, Trajectory
 
 
 def input_output_cntrl(
@@ -457,3 +457,57 @@ def simulate_and_animate(sim_params: SimParams, plot_params: PlotParams) -> None
     animate_simulation(
         plot_params=plot_params, sim_params=sim_params, state_log=state_log
     )
+
+
+def auto_graph_scale(
+    trajectory: Trajectory, initial_state: np.ndarray
+) -> tuple[tuple[float, float], tuple[float, float]]:
+    """Auto generates graph scale based on trajectory and robot initial position
+
+    Args:
+        trajectory: trajectory to search
+        initial_state: initial position of robot
+
+    Returns:
+        ((float, float),(float, float)): ((min x, max x),(min y, max y))
+    """
+    # Search for max and min x and y values along the trajectory
+    max_x = trajectory.positions[0].item(0)
+    max_y = trajectory.positions[0].item(1)
+    min_x = trajectory.positions[0].item(0)
+    min_y = trajectory.positions[0].item(1)
+    for position in trajectory.positions:
+        if position.item(0) > max_x:
+            max_x = position.item(0)
+        if position.item(1) > max_y:
+            max_y = position.item(1)
+        if position.item(0) < min_x:
+            min_x = position.item(0)
+        if position.item(1) < min_y:
+            min_y = position.item(1)
+
+    # Account for initial state of robot
+    initial_state_x = initial_state.item(0)
+    initial_state_y = initial_state.item(1)
+
+    if initial_state_x > max_x:
+        max_x = initial_state_x
+    if initial_state_x < min_x:
+        min_x = initial_state_x
+    if initial_state_y > max_y:
+        max_y = initial_state_y
+    if initial_state_y < min_y:
+        min_y = initial_state_y
+
+    # Make the rectangular area a square
+    delta_x = max_x - min_x
+    delta_y = max_y - min_y
+
+    if delta_x > delta_y:
+        max_y += delta_y / 2
+        min_y -= delta_y / 2
+    elif delta_y > delta_x:
+        max_x += delta_x / 2
+        min_x -= delta_x / 2
+
+    return ((min_x, max_x), (min_y, max_y))
