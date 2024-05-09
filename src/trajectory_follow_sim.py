@@ -271,6 +271,12 @@ def update_state(
             time=curr_time, state=curr_state, sim_params=sim_params
         )
 
+    # Saturate velocity to max velocity of robot
+    if vd > sim_params.cntrl_params.max_velocity:
+        vd = sim_params.cntrl_params.max_velocity
+    elif vd < -sim_params.cntrl_params.max_velocity:
+        vd = -sim_params.cntrl_params.max_velocity
+
     # Calculate derivatives and update state
     theta = curr_state.item(2)
     next_deriv = np.array([[vd * np.cos(theta)], [vd * np.sin(theta)], [wd]])
