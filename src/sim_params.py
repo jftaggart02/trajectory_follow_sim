@@ -21,12 +21,14 @@ class TrajectoryCntrlParams:
     """Data struct for trajectory follow controller parameters
 
     Attributes:
-        control_method: 1 for input/output control, 2 for dynamic feedback control
+        max_velocity: max velocity of robot
+        control_method: 1 = input/output, 2 = dynamic feedback, 3 = input/output zero error
         prop_gain: proportional gain for controller
         derivative_gain: derivative gain for controller
         point_distance: distance to point in front of robot for input/output control
     """
 
+    max_velocity: float
     control_method: CntrlType
     prop_gain: float
     derivative_gain: float
@@ -38,17 +40,17 @@ class SimParams:
     """Data struct for sim params.
 
     Attributes:
-        max_velocity: max velocity of robot
         initial_state: initial state of robot as numpy column vector [x, y, theta]^T
         initial_deriv: initial derivatives of robot as numpy column vector (d/dt)[x, y, theta]^T
         cntrl_params: parameters for the robot controller
         trajectory: trajectory for robot to follow
         timestep: timestep of simulation
+        duration: duration of simulation
     """
 
-    max_velocity: float
     initial_state: np.ndarray
     initial_deriv: np.ndarray
     cntrl_params: TrajectoryCntrlParams
     trajectory: Trajectory
     timestep: float
+    duration: float
