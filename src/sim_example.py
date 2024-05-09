@@ -2,9 +2,9 @@
 
 import numpy as np
 
-from trajectory_follow_sim import simulate_and_plot
+from trajectory_follow_sim import simulate_and_plot, simulate_and_animate
 from trajectory import SinWaveParams, create_sin_trajectory
-from sim_params import TrajectoryCntrlParams, SimParams, CntrlType
+from sim_params import TrajectoryCntrlParams, SimParams, CntrlType, PlotParams
 
 
 # Define sin wave params for trajectory
@@ -29,7 +29,7 @@ cntrl_params = TrajectoryCntrlParams(
 )
 
 # Define simulation parameters
-params = SimParams(
+sim_params = SimParams(
     initial_state=np.array([[2.0], [-2.0], [0.0]]),
     initial_deriv=np.array([[0.0], [0.0], [0.0]]),
     cntrl_params=cntrl_params,
@@ -38,5 +38,8 @@ params = SimParams(
     duration=60.0,
 )
 
+# Define plotting parameters for animation
+plot_params = PlotParams(x_scale=(-4, 15), y_scale=(-4, 15), refresh_rate=10.0)
+
 # Run simulation and plot results
-simulate_and_plot(sim_params=params)
+simulate_and_animate(sim_params=sim_params, plot_params=plot_params)

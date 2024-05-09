@@ -54,3 +54,20 @@ class SimParams:
     trajectory: Trajectory
     timestep: float
     duration: float
+
+
+@dataclass
+class PlotParams:
+    """Data struct for plotting parameters
+
+    Attributes:
+        x_scale: max and min x values of the graph (meters)
+        y_scale: max and min y values of the graph (meters)
+        refresh_rate: graph refresh rate (Hz)
+        robot_arrow_length: length of robot arrow (meters)
+    """
+
+    x_scale: tuple[float, float] = (-10.0, 10.0)
+    y_scale: tuple[float, float] = (-10.0, 10.0)
+    refresh_rate: float = 10.0
+    robot_arrow_length: float = 0.7
