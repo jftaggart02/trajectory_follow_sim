@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from trajectory_follow_sim import simulate_and_animate, auto_graph_scale
+from sim import simulate_and_animate, auto_graph_scale
 from trajectory import SinWaveParams, create_sin_trajectory
 from sim_params import TrajectoryCntrlParams, SimParams, CntrlType, PlotParams
 
