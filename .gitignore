@@ -9,3 +9,6 @@
 
 # Ignore dist
 /dist
+
+# Ignore build
+/build
