@@ -5,21 +5,7 @@ import numpy as np
 from scipy.special import ellipeinc
 
 
-@dataclass
-class SinWaveParams:
-    """Params for defining a sine wave in 2D space.
-
-    Attributes:
-        amplitude: amplitude of sine wave (meters)
-        x_distance: distance of sine wave along the x-axis (meters)
-        angular_freq: angular frequency of sine wave (rad/s)
-        start_position: starting position [x, y]^T of sine wave in (meters)
-    """
-
-    amplitude: float = 1.0
-    x_distance: float = 1.0
-    angular_freq: float = 1.0
-    start_position: float = np.zeros(shape=(2, 1))
+# GENERAL TRAJECTORY FUNCTIONS
 
 
 @dataclass
@@ -264,6 +250,26 @@ def auto_calculate_derivatives(
 
     # Return new trajectory with derivatives
     return new_trajectory
+
+
+# SIN TRAJECTORY FUNCTIONS
+
+
+@dataclass
+class SinWaveParams:
+    """Params for defining a sine wave in 2D space.
+
+    Attributes:
+        amplitude: amplitude of sine wave (meters)
+        x_distance: distance of sine wave along the x-axis (meters)
+        angular_freq: angular frequency of sine wave (rad/s)
+        start_position: starting position [x, y]^T of sine wave in (meters)
+    """
+
+    amplitude: float = 1.0
+    x_distance: float = 1.0
+    angular_freq: float = 1.0
+    start_position: float = np.zeros(shape=(2, 1))
 
 
 def compute_sin_arc_len(
