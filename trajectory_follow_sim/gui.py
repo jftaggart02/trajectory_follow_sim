@@ -1,4 +1,4 @@
-"""Testing Python GUI"""
+"""Runs a GUI for the Trajectory Simulator."""
 
 import tkinter as tk
 
@@ -88,7 +88,9 @@ def run_gui():
     frm_cntrl_params = tk.Frame(master=window)
 
     #   Title for Controller parameters
-    cntrl_params_title = tk.Label(master=frm_cntrl_params, text="Controller Parameters")
+    cntrl_params_title = tk.Label(
+        master=frm_cntrl_params, text="Controller Parameters:"
+    )
 
     #   Buttons for control param type
 
@@ -99,9 +101,48 @@ def run_gui():
         "Derivative Gain:",
         "Point Distance (m):",
     ]
+    cntrl_params_defaults = [10.0, 2.0, 2.0, 1.0]
+    (frm_cntrl_param_entries, cntrl_param_entries) = create_entry_column(
+        master=frm_cntrl_params,
+        label_list=cntrl_params_labels,
+        entry_width=float_entry_width,
+        default_values=cntrl_params_defaults,
+    )
+
+    #   Organize the control trajectory parameter elements
+    cntrl_params_title.grid(row=0, column=0, sticky="w")
+    frm_cntrl_param_entries.grid(row=1, column=0, sticky="w")
+
+    # Frame for Sim Parameters ------------------------------------------------------------
+    frm_sim_params = tk.Frame(master=window)
+
+    #   Title for Controller parameters
+    sim_params_title = tk.Label(master=frm_sim_params, text="Simulation Parameters:")
+
+    #   Labelled entries for the parameters
+    sim_params_labels = [
+        "Initial X (m):",
+        "Initial Y (m):",
+        "Initial Theta (rad):",
+        "Timestep (s):",
+        "Duration (s):",
+    ]
+    sim_params_defaults = [0.0, 0.0, 0.0, 0.01, 60.0]
+    (frm_sim_param_entries, sim_param_entries) = create_entry_column(
+        master=frm_sim_params,
+        label_list=sim_params_labels,
+        entry_width=float_entry_width,
+        default_values=sim_params_defaults,
+    )
+
+    #   Organize the control trajectory parameter elements
+    sim_params_title.grid(row=0, column=0, sticky="w")
+    frm_sim_param_entries.grid(row=1, column=0, sticky="w")
 
     # Organize the top-level frames
-    frm_sine_params.grid(row=0, column=0, sticky="w")
+    frm_sine_params.grid(row=0, column=0, sticky="nw")
+    frm_cntrl_params.grid(row=0, column=1, sticky="nw")
+    frm_sim_params.grid(row=1, column=0, sticky="nw")
 
     # Run the application
     window.mainloop()
