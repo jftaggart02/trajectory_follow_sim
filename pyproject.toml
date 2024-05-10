@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "trajectory_follow_sim"
-version = "0.0.2"
+version = "0.0.1"
 requires-python = ">= 3.10"
 authors = [
   {name = "Joshua Taggart", email = "joshua.taggart@usu.edu"},
