@@ -333,146 +333,6 @@ def simulate(sim_params: SimParams) -> list[np.ndarray]:
     return state_log
 
 
-def plot_simulation(sim_params: SimParams, state_log: list[np.ndarray]) -> None:
-    """Given a list of robot states and the desired trajectory, plot the
-    robot following the trajectory.
-
-    Args:
-        sim_params: desired trajectory, sim timestep, and other sim params
-        state_log: list of robot states
-    """
-    fig = plt.figure()
-    ax = fig.add_subplot()
-    ax.set_xlabel("x_position")
-    ax.set_ylabel("y_position")
-
-    # Plot the desired trajectory
-    xs = []
-    ys = []
-
-    for position in sim_params.trajectory.positions:
-        xs.append(position.item(0))
-        ys.append(position.item(1))
-
-    ax.scatter(x=xs, y=ys, s=1, c="#034efc")
-
-    # Plot the vehicle trajectory
-    xs = []
-    ys = []
-
-    for state in state_log:
-        xs.append(state.item(0))
-        ys.append(state.item(1))
-
-    ax.scatter(x=xs, y=ys, s=1, c="#fc4903")
-
-    plt.show()
-
-
-def simulate_and_plot(sim_params: SimParams) -> None:
-    """Simulates the robot following the trajectory and plots the results.
-
-    Args:
-        sim_params: simulation parameters
-    """
-    state_log = simulate(sim_params=sim_params)
-    plot_simulation(sim_params=sim_params, state_log=state_log)
-
-
-def animate_simulation(
-    plot_params: PlotParams,
-    sim_params: SimParams,
-    state_log: list[np.ndarray],
-) -> None:
-    """Display a graph that plots the robot's trajectory in real time.
-
-    Args:
-        plot_params: parameters for plotting
-        sim_params: simulation parameters
-        state_log: list of robot states [x, y, theta]^T
-    """
-    print("Starting animation...")
-
-    # Convert refresh rate to plot skipping rate
-    skipping_rate = np.rint(1 / (plot_params.refresh_rate * sim_params.timestep))
-    skipping_rate = int(skipping_rate)
-
-    # x and y values of the robot's state to be displayed on the graph
-    position_values: tuple[list[float], list[float]] = ([], [])
-
-    # Creating the initial plot
-    fig = plt.figure(figsize=(10, 10))
-    ax = fig.add_subplot()
-
-    # Collect position data for desired trajectory
-    desired_traj_xs = []
-    desired_traj_ys = []
-    for position in sim_params.trajectory.positions:
-        desired_traj_xs.append(position.item(0))
-        desired_traj_ys.append(position.item(1))
-
-    def update(frame: int, xs: list[float], ys: list[float]) -> None:
-        """Incrementally plot the trajectory of the robot.
-
-        Called over and over again until there's no more data to plot
-        """
-        i = skipping_rate * frame
-
-        # Add to the robot's trajectory data
-        xs.append(state_log[i].item(0))
-        ys.append(state_log[i].item(1))
-
-        # Update the robot's current position and orientation
-        robot_state = state_log[i]
-
-        # Redraw the graph using the new data
-        ax.clear()
-        #   Creating the plot and setting the scale and axis lables
-        ax.set_xlabel("x")
-        ax.set_xlim(plot_params.x_scale)
-        ax.set_ylabel("y")
-        ax.set_ylim(plot_params.y_scale)
-        #   Plot the desired trajectory (blue)
-        ax.scatter(x=desired_traj_xs, y=desired_traj_ys, s=1, c="#034efc")
-        #   Plot the robot's trajectory up to the current time (red)
-        ax.scatter(xs, ys, s=1, c="#fc4903")
-        #   Plot the robot's current location as an arrow
-        arrow_len = plot_params.robot_arrow_length
-        arrow_tip_x = robot_state.item(0) + arrow_len * np.cos(robot_state.item(2))
-        arrow_tip_y = robot_state.item(1) + arrow_len * np.sin(robot_state.item(2))
-        ax.annotate(
-            "",
-            xy=(arrow_tip_x, arrow_tip_y),
-            xytext=(robot_state.item(0), robot_state.item(1)),
-            arrowprops={"width": 4, "headwidth": 8, "facecolor": "red"},
-        )
-
-    anim = FuncAnimation(  # pylint:disable=unused-variable
-        fig,
-        update,  # type: ignore[arg-type]
-        frames=int((len(state_log) - 1) / skipping_rate),
-        fargs=(position_values[0], position_values[1]),
-        interval=sim_params.timestep * 1000 * skipping_rate,
-        repeat=False,
-    )
-    plt.show()
-    print("Animation closed.")
-
-
-def simulate_and_animate(sim_params: SimParams, plot_params: PlotParams) -> None:
-    """Simulates the robot following the trajectory and animates the results.
-
-    Args:
-        sim_params: simulation parameters
-        plot_params: plotting parameters
-    """
-    state_log = simulate(sim_params=sim_params)
-
-    animate_simulation(
-        plot_params=plot_params, sim_params=sim_params, state_log=state_log
-    )
-
-
 def auto_graph_scale(
     trajectory: Trajectory, initial_state: np.ndarray, padding: float = 10.0
 ) -> tuple[tuple[float, float], tuple[float, float]]:
@@ -519,11 +379,11 @@ def auto_graph_scale(
     delta_y = max_y - min_y
 
     if delta_x > delta_y:
-        max_y += delta_y / 2
-        min_y -= delta_y / 2
+        max_y += (delta_x - delta_y) / 2
+        min_y -= (delta_x - delta_y) / 2
     elif delta_y > delta_x:
-        max_x += delta_x / 2
-        min_x -= delta_x / 2
+        max_x += (delta_y - delta_x) / 2
+        min_x -= (delta_y - delta_x) / 2
 
     # Add 10% padding around the square
     delta_x = max_x - min_x
@@ -535,3 +395,178 @@ def auto_graph_scale(
     min_y -= padding_amount
 
     return ((min_x, max_x), (min_y, max_y))
+
+
+def plot_simulation(
+    sim_params: SimParams, plot_params: PlotParams, state_log: list[np.ndarray]
+) -> None:
+    """Given a list of robot states and the desired trajectory, plot the
+    robot following the trajectory.
+
+    Args:
+        sim_params: desired trajectory, sim timestep, and other sim params
+        plot_params: plotting parameters
+        state_log: list of robot states
+    """
+    print("Displaying plot...")
+
+    # Set graph scale automatically if specified
+    if plot_params.auto_scale is True:
+        x_scale, y_scale = auto_graph_scale(
+            trajectory=sim_params.trajectory,
+            initial_state=sim_params.initial_state,
+            padding=plot_params.padding,
+        )
+        print("Auto graph scale: " + str((x_scale, y_scale)))
+    else:
+        x_scale = plot_params.x_scale
+        y_scale = plot_params.y_scale
+
+    # Create the figure and subplot
+    fig = plt.figure(figsize=(10, 10))
+    ax = fig.add_subplot()
+    ax.set_xlabel("x_position")
+    ax.set_xlim(x_scale)
+    ax.set_ylabel("y_position")
+    ax.set_ylim(y_scale)
+
+    # Plot the desired trajectory
+    xs = []
+    ys = []
+
+    for position in sim_params.trajectory.positions:
+        xs.append(position.item(0))
+        ys.append(position.item(1))
+
+    ax.scatter(x=xs, y=ys, s=1, c="#034efc")
+
+    # Plot the vehicle trajectory
+    xs = []
+    ys = []
+
+    for state in state_log:
+        xs.append(state.item(0))
+        ys.append(state.item(1))
+
+    ax.scatter(x=xs, y=ys, s=1, c="#fc4903")
+
+    plt.show()
+
+    print("Plot closed.")
+
+
+def simulate_and_plot(sim_params: SimParams, plot_params: PlotParams) -> None:
+    """Simulates the robot following the trajectory and plots the results.
+
+    Args:
+        sim_params: simulation parameters
+        plot_params: plotting parameters
+    """
+    state_log = simulate(sim_params=sim_params)
+    plot_simulation(sim_params=sim_params, plot_params=plot_params, state_log=state_log)
+
+
+def animate_simulation(
+    plot_params: PlotParams,
+    sim_params: SimParams,
+    state_log: list[np.ndarray],
+) -> None:
+    """Display a graph that plots the robot's trajectory in real time.
+
+    Args:
+        plot_params: parameters for plotting
+        sim_params: simulation parameters
+        state_log: list of robot states [x, y, theta]^T
+    """
+    print("Starting animation...")
+
+    # Set graph scale automatically if specified
+    if plot_params.auto_scale is True:
+        x_scale, y_scale = auto_graph_scale(
+            trajectory=sim_params.trajectory,
+            initial_state=sim_params.initial_state,
+            padding=plot_params.padding,
+        )
+        print("Auto graph scale: " + str((x_scale, y_scale)))
+    else:
+        x_scale = plot_params.x_scale
+        y_scale = plot_params.y_scale
+
+    # Convert refresh rate to plot skipping rate
+    skipping_rate = np.rint(1 / (plot_params.refresh_rate * sim_params.timestep))
+    skipping_rate = int(skipping_rate)
+
+    # x and y values of the robot's state to be displayed on the graph
+    position_values: tuple[list[float], list[float]] = ([], [])
+
+    # Creating the initial plot
+    fig = plt.figure(figsize=(10, 10))
+    ax = fig.add_subplot()
+
+    # Collect position data for desired trajectory
+    desired_traj_xs = []
+    desired_traj_ys = []
+    for position in sim_params.trajectory.positions:
+        desired_traj_xs.append(position.item(0))
+        desired_traj_ys.append(position.item(1))
+
+    def update(frame: int, xs: list[float], ys: list[float]) -> None:
+        """Incrementally plot the trajectory of the robot.
+
+        Called over and over again until there's no more data to plot
+        """
+        i = skipping_rate * frame
+
+        # Add to the robot's trajectory data
+        xs.append(state_log[i].item(0))
+        ys.append(state_log[i].item(1))
+
+        # Update the robot's current position and orientation
+        robot_state = state_log[i]
+
+        # Redraw the graph using the new data
+        ax.clear()
+        #   Creating the plot and setting the scale and axis lables
+        ax.set_xlabel("x")
+        ax.set_xlim(x_scale)
+        ax.set_ylabel("y")
+        ax.set_ylim(y_scale)
+        #   Plot the desired trajectory (blue)
+        ax.scatter(x=desired_traj_xs, y=desired_traj_ys, s=1, c="#034efc")
+        #   Plot the robot's trajectory up to the current time (red)
+        ax.scatter(xs, ys, s=1, c="#fc4903")
+        #   Plot the robot's current location as an arrow
+        arrow_len = plot_params.robot_arrow_length
+        arrow_tip_x = robot_state.item(0) + arrow_len * np.cos(robot_state.item(2))
+        arrow_tip_y = robot_state.item(1) + arrow_len * np.sin(robot_state.item(2))
+        ax.annotate(
+            "",
+            xy=(arrow_tip_x, arrow_tip_y),
+            xytext=(robot_state.item(0), robot_state.item(1)),
+            arrowprops={"width": 4, "headwidth": 8, "facecolor": "red"},
+        )
+
+    anim = FuncAnimation(  # pylint:disable=unused-variable
+        fig,
+        update,  # type: ignore[arg-type]
+        frames=int((len(state_log) - 1) / skipping_rate),
+        fargs=(position_values[0], position_values[1]),
+        interval=sim_params.timestep * 1000 * skipping_rate,
+        repeat=False,
+    )
+    plt.show()
+    print("Animation closed.")
+
+
+def simulate_and_animate(sim_params: SimParams, plot_params: PlotParams) -> None:
+    """Simulates the robot following the trajectory and animates the results.
+
+    Args:
+        sim_params: simulation parameters
+        plot_params: plotting parameters
+    """
+    state_log = simulate(sim_params=sim_params)
+
+    animate_simulation(
+        plot_params=plot_params, sim_params=sim_params, state_log=state_log
+    )

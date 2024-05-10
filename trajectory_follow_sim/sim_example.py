@@ -2,9 +2,14 @@
 
 import numpy as np
 
-from trajectory_follow_sim.sim import simulate_and_animate, auto_graph_scale
+from trajectory_follow_sim.sim import simulate_and_animate
 from trajectory_follow_sim.trajectory import SinWaveParams, create_sin_trajectory
-from trajectory_follow_sim.sim_params import TrajectoryCntrlParams, SimParams, CntrlType, PlotParams
+from trajectory_follow_sim.sim_params import (
+    TrajectoryCntrlParams,
+    SimParams,
+    CntrlType,
+    PlotParams,
+)
 
 
 def sim_example():
@@ -41,12 +46,9 @@ def sim_example():
     )
 
     # Define plotting parameters for animation
-    x_scale, y_scale = auto_graph_scale(
-        trajectory=sin_trajectory, initial_state=sim_params.initial_state, padding=10.0
-    )
-    plot_params = PlotParams(x_scale=x_scale, y_scale=y_scale, refresh_rate=10.0)
+    plot_params = PlotParams(auto_scale=True, padding=10.0, refresh_rate=10.0)
 
-    # Run simulation and plot results
+    # Run simulation and animate results
     simulate_and_animate(sim_params=sim_params, plot_params=plot_params)
 
 

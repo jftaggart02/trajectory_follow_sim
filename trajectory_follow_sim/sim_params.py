@@ -61,12 +61,17 @@ class PlotParams:
     """Data struct for plotting parameters
 
     Attributes:
-        x_scale: max and min x values of the graph (meters)
-        y_scale: max and min y values of the graph (meters)
-        refresh_rate: graph refresh rate (Hz)
-        robot_arrow_length: length of robot arrow (meters)
+        auto_scale: if True, graph scale is set automatically set
+        padding: if auto_scale is True, amount of empty space around the edges of the graph
+        (percent of total graph width)
+        x_scale: max and min x values of the graph (meters). Ignored if auto_scale is True
+        y_scale: max and min y values of the graph (meters). Ignored if auto_scale is True
+        refresh_rate: graph refresh rate (Hz) (for animation only)
+        robot_arrow_length: length of robot arrow (meters) (for animation only)
     """
 
+    auto_scale: bool = True
+    padding: float = 10.0
     x_scale: tuple[float, float] = (-10.0, 10.0)
     y_scale: tuple[float, float] = (-10.0, 10.0)
     refresh_rate: float = 10.0
