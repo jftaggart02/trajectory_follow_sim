@@ -487,7 +487,6 @@ def animate_simulation(
             initial_state=sim_params.initial_state,
             padding=plot_params.padding,
         )
-        print("Auto graph scale: " + str((x_scale, y_scale)))
     else:
         x_scale = plot_params.x_scale
         y_scale = plot_params.y_scale
