@@ -239,7 +239,7 @@ def run_gui():
         "X Min (m):": -10.00,
         "Y Max (m):": 10.0,
         "Y Min (m):": -10.0,
-        "Refresh Rate ():": 60.0,
+        "Refresh Rate (Hz):": 10.0,
     }
     (plot_param_frame, plot_param_entries) = create_entry_column_with_title(
         master=window,
