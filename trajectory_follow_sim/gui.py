@@ -116,6 +116,7 @@ def run_sim_from_gui(
     sim_param_entries: list[tk.Entry],
     plot_param_entries: list[tk.Entry],
     auto_graph_scale: tk.StringVar,
+    cntrl_method: tk.StringVar,
 ):
     """Todo"""
     sine_param_values = get_entry_values(sine_param_entries)
@@ -136,9 +137,15 @@ def run_sim_from_gui(
     )
 
     # Define controller parameters
+    if cntrl_method.get() == "io":
+        control_method = CntrlType.INPUT_OUTPUT
+    elif cntrl_method.get() == "io_zero":
+        control_method = CntrlType.INPUT_OUTPUT_ZERO_ERROR
+    else:
+        control_method = CntrlType.DYNAMIC_FEEDBACK
     cntrl_params = TrajectoryCntrlParams(
         max_velocity=cntrl_param_values[0],
-        control_method=CntrlType.DYNAMIC_FEEDBACK,
+        control_method=control_method,
         prop_gain=cntrl_param_values[1],
         derivative_gain=cntrl_param_values[2],
         point_distance=cntrl_param_values[3],
@@ -218,6 +225,29 @@ def run_gui():
         entry_defaults=list(cntrl_params.values()),
         title=cntrl_param_title,
     )
+    cntrl_method_frame = tk.Frame(master=window)
+    cntrl_method = tk.StringVar()
+    io_cntrl = tk.Radiobutton(
+        master=cntrl_method_frame,
+        text="Input/Output",
+        variable=cntrl_method,
+        value="io",
+    )
+    io_cntrl_zero = tk.Radiobutton(
+        master=cntrl_method_frame,
+        text="I/O Zero Error",
+        variable=cntrl_method,
+        value="io_zero",
+    )
+    df_cntrl = tk.Radiobutton(
+        master=cntrl_method_frame,
+        text="Dynamic Feedback",
+        variable=cntrl_method,
+        value="df",
+    )
+    io_cntrl.grid(row=0, column=0)
+    io_cntrl_zero.grid(row=1, column=0)
+    df_cntrl.grid(row=2, column=0)
 
     # Frame for Sim Parameters ------------------------------------------------------------
     sim_param_title = "Simulation Parameters:"
@@ -270,6 +300,7 @@ def run_gui():
     auto_scale_check.grid(row=2, column=0, sticky="nw")
     btn_run_sim = tk.Button(master=window, text="Run sim!")
     btn_run_sim.grid(row=2, column=1, sticky="ne", padx=10, pady=10)
+    cntrl_method_frame.grid(row=3, column=0, sticky="nw")
 
     # Run the sim when the "Run sim!" button is pressed
     btn_run_sim.bind(
@@ -280,6 +311,7 @@ def run_gui():
             sim_param_entries=sim_param_entries,
             plot_param_entries=plot_param_entries,
             auto_graph_scale=auto_graph_scale,
+            cntrl_method=cntrl_method,
         ),
     )
 
