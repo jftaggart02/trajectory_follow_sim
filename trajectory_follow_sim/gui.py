@@ -278,6 +278,7 @@ def run_gui():
     )
 
     # Frame for Plotting Parameters ------------------------------------------------------------
+    plot_param_frame = tk.Frame(master=window)
     plot_param_title = "Plotting Parameters:"
     plot_params = {
         "Padding (percent):": 10.0,
@@ -287,31 +288,31 @@ def run_gui():
         "Y Min (m):": -10.0,
         "Refresh Rate (Hz):": 10.0,
     }
-    (plot_param_frame, plot_param_entries) = create_entry_column_with_title(
-        master=window,
+    (plot_param_entry_frame, plot_param_entries) = create_entry_column_with_title(
+        master=plot_param_frame,
         entry_width=entry_width,
         entry_labels=list(plot_params.keys()),
         entry_defaults=list(plot_params.values()),
         title=plot_param_title,
     )
+    plot_param_entry_frame.grid(row=0, column=0, sticky="w")
     auto_graph_scale = tk.StringVar()
     auto_scale_check = tk.Checkbutton(
-        master=window,
+        master=plot_param_frame,
         text="Auto Set Graph Scale",
         variable=auto_graph_scale,
         onvalue="t",
         offvalue="f",
     )
+    auto_scale_check.grid(row=1, column=0, sticky="w")
 
     # Organize the top-level frames
-    sine_param_frame.grid(row=0, column=0, sticky="nw")
-    cntrl_param_frame.grid(row=0, column=1, sticky="nw")
-    sim_param_frame.grid(row=1, column=0, sticky="nw")
-    plot_param_frame.grid(row=1, column=1, sticky="nw")
-    auto_scale_check.grid(row=2, column=0, sticky="nw")
+    sine_param_frame.grid(row=0, column=0, sticky="w", padx=10, pady=10)
+    cntrl_param_frame.grid(row=1, column=0, sticky="w", padx=10, pady=10)
+    sim_param_frame.grid(row=2, column=0, sticky="w", padx=10, pady=10)
+    plot_param_frame.grid(row=3, column=0, sticky="w", padx=10, pady=10)
     btn_run_sim = tk.Button(master=window, text="Run sim!")
-    btn_run_sim.grid(row=2, column=1, sticky="ne", padx=10, pady=10)
-    cntrl_method_frame.grid(row=3, column=0, sticky="nw")
+    btn_run_sim.grid(row=4, column=0, sticky="e", padx=10, pady=10)
 
     # Run the sim when the "Run sim!" button is pressed
     btn_run_sim.bind(
