@@ -2,6 +2,17 @@
 
 import tkinter as tk
 
+import numpy as np
+
+from trajectory_follow_sim.sim import simulate_and_animate
+from trajectory_follow_sim.trajectory import SinWaveParams, create_sin_trajectory
+from trajectory_follow_sim.sim_params import (
+    TrajectoryCntrlParams,
+    SimParams,
+    CntrlType,
+    PlotParams,
+)
+
 
 def create_entry_column(
     master: tk.Tk,
@@ -44,151 +55,222 @@ def create_entry_column(
     return (frame, entry_list)
 
 
-def make_gui():
+def create_entry_column_with_title(
+    master: tk.Tk,
+    entry_width: int,
+    entry_labels: list[str],
+    entry_defaults: list[any],
+    title: str,
+) -> tuple[tk.Frame, list[tk.Entry]]:
+    """Create a column of entries. A title is at the top, and there are labels to the left of each
+    entry.
+
+    Args:
+        master: master frame
+        entry_width: width of each entry
+        entry_labels: labels to go next to each entry
+        entry_defaults: default values for each entry
+
+    Returns:
+        tuple[tk.Frame, list[tk.Entry]]: (frame in which the elements reside, list of entry objects)
+    """
+    outer_frame = tk.Frame(master=master)
+
+    #   Title for the entry column
+    entry_column_title = tk.Label(master=outer_frame, text=title)
+
+    #   Create a column of entries
+    (entry_frame, entry_objects) = create_entry_column(
+        master=outer_frame,
+        label_list=entry_labels,
+        entry_width=entry_width,
+        default_values=entry_defaults,
+    )
+
+    #   Organize the elements
+    entry_column_title.grid(row=0, column=0, sticky="w")
+    entry_frame.grid(row=1, column=0, sticky="w")
+
+    return (outer_frame, entry_objects)
+
+
+def get_entry_values(entry_list: list[tk.Entry]) -> list[float]:
+    """Get the values of the entry objects in the list.
+
+    Args:
+        entry_list: a list of entry objects
+
+    Returns:
+        list[float]: the float values of the entry objects in a list
+    """
+    value_list: list[float] = []
+    for entry in entry_list:
+        value_list.append(float(entry.get()))
+
+    return value_list
+
+
+def run_sim_from_gui(
+    sine_param_entries: list[tk.Entry],
+    cntrl_param_entries: list[tk.Entry],
+    sim_param_entries: list[tk.Entry],
+    plot_param_entries: list[tk.Entry],
+):
+    """Todo"""
+    sine_param_values = get_entry_values(sine_param_entries)
+    cntrl_param_values = get_entry_values(cntrl_param_entries)
+    sim_param_values = get_entry_values(sim_param_entries)
+    plot_param_values = get_entry_values(plot_param_entries)
+
+    # Load struct with sine params
+    sin_params = SinWaveParams(
+        amplitude=sine_param_values[0],
+        x_distance=sine_param_values[1],
+        angular_freq=sine_param_values[2],
+        start_position=np.array([[sine_param_values[3]], [sine_param_values[4]]]),
+    )
+    # Create sine trajectory
+    sin_trajectory = create_sin_trajectory(
+        sin_params=sin_params, desired_velocity=sine_param_values[5], num_derivatives=2
+    )
+
+    # Define controller parameters
+    cntrl_params = TrajectoryCntrlParams(
+        max_velocity=cntrl_param_values[0],
+        control_method=CntrlType.DYNAMIC_FEEDBACK,
+        prop_gain=cntrl_param_values[1],
+        derivative_gain=cntrl_param_values[2],
+        point_distance=cntrl_param_values[3],
+    )
+
+    # Define simulation parameters
+    sim_params = SimParams(
+        initial_state=np.array(
+            [[sim_param_values[0]], [sim_param_values[1]], [sim_param_values[2]]]
+        ),
+        initial_deriv=np.array([[0.0], [0.0], [0.0]]),
+        cntrl_params=cntrl_params,
+        trajectory=sin_trajectory,
+        timestep=sim_param_values[3],
+        duration=sim_param_values[4],
+    )
+
+    # Define plotting parameters for animation
+    x_scale = (plot_param_values[2], plot_param_values[1])
+    y_scale = (plot_param_values[4], plot_param_values[3])
+    plot_params = PlotParams(
+        auto_scale=True,
+        padding=plot_param_values[0],
+        x_scale=x_scale,
+        y_scale=y_scale,
+        refresh_rate=plot_param_values[5],
+    )
+
+    # Run simulation and animate results
+    simulate_and_animate(sim_params=sim_params, plot_params=plot_params)
+
+
+def run_gui():
     """Runs a GUI for the Trajectory Follow Simulator."""
 
     # Set up the window
     window = tk.Tk()
     window.title("Trajectory Sim")
-    # window.resizable(width=False, height=False)
 
     # Constants
-    float_entry_width = 10
+    entry_width = 10
 
     # Frame for sine trajectory parameters -------------------------------------------------------
-    frm_sine_params = tk.Frame(master=window)
-
-    #   Title for sine trajectory parameters
-    sine_params_title = tk.Label(
-        master=frm_sine_params, text="Sine Trajectory Parameters:"
+    sine_param_title = "Sine Trajectory Parameters:"
+    sin_params = {
+        "Amplitude (m):": 2.0,
+        "X Distance (m):": 15.0,
+        "Angular Frequency (rad/s):": 1.0,
+        "Start X Position (m):": 3.0,
+        "Start Y Position (m):": 3.0,
+        "Desired Velocity (m/s):": 2.0,
+    }
+    (sine_param_frame, sine_param_entries) = create_entry_column_with_title(
+        master=window,
+        entry_width=entry_width,
+        entry_labels=list(sin_params.keys()),
+        entry_defaults=list(sin_params.values()),
+        title=sine_param_title,
     )
-
-    #   Labelled entries for the parameters
-    sin_param_labels = [
-        "Amplitude (m):",
-        "X Distance (m):",
-        "Angular Frequency (rad/s):",
-        "Start X Position (m):",
-        "Start Y Position (m):",
-        "Desired Velocity (m/s):",
-    ]
-    sin_param_defaults = [2.0, 15.0, 1.0, 3.0, 3.0, 2.0]
-    (frm_sine_param_entries, sine_param_entries) = create_entry_column(
-        master=frm_sine_params,
-        label_list=sin_param_labels,
-        entry_width=float_entry_width,
-        default_values=sin_param_defaults,
-    )
-
-    #   Organize the sine trajectory parameter elements
-    sine_params_title.grid(row=0, column=0, sticky="w")
-    frm_sine_param_entries.grid(row=1, column=0, sticky="w")
 
     # Frame for Controller Parameters ------------------------------------------------------------
-    frm_cntrl_params = tk.Frame(master=window)
-
-    #   Title for Controller parameters
-    cntrl_params_title = tk.Label(
-        master=frm_cntrl_params, text="Controller Parameters:"
+    cntrl_param_title = "Controller Parameters:"
+    cntrl_params = {
+        "Max Velocity (m/s):": 10.0,
+        "Proportional Gain:": 2.0,
+        "Derivative Gain:": 2.0,
+        "Point Distance (m):": 1.0,
+    }
+    (cntrl_param_frame, cntrl_param_entries) = create_entry_column_with_title(
+        master=window,
+        entry_width=entry_width,
+        entry_labels=list(cntrl_params.keys()),
+        entry_defaults=list(cntrl_params.values()),
+        title=cntrl_param_title,
     )
-
-    #   Button for controller type
-    frm_cntrl_method = tk.Frame(master=frm_cntrl_params)
-    cntrl_method_label = tk.Label(
-        master=frm_cntrl_method, text="Controller type: Input/Output"
-    )
-    cntrl_method_label.grid(row=0, column=0)
-    cntrl_method_btn = tk.Button(
-        master=frm_cntrl_method,
-        text="Cycle",
-    )
-    cntrl_method_btn.grid(row=0, column=1)
-
-    #   Labelled entries for the parameters
-    cntrl_params_labels = [
-        "Max Velocity (m/s):",
-        "Proportional Gain:",
-        "Derivative Gain:",
-        "Point Distance (m):",
-    ]
-    cntrl_params_defaults = [10.0, 2.0, 2.0, 1.0]
-    (frm_cntrl_param_entries, cntrl_param_entries) = create_entry_column(
-        master=frm_cntrl_params,
-        label_list=cntrl_params_labels,
-        entry_width=float_entry_width,
-        default_values=cntrl_params_defaults,
-    )
-
-    #   Organize the control trajectory parameter elements
-    cntrl_params_title.grid(row=0, column=0, sticky="w")
-    frm_cntrl_param_entries.grid(row=1, column=0, sticky="w")
-    frm_cntrl_method.grid(row=2, column=0, sticky="ew")
 
     # Frame for Sim Parameters ------------------------------------------------------------
-    frm_sim_params = tk.Frame(master=window)
-
-    #   Title for Controller parameters
-    sim_params_title = tk.Label(master=frm_sim_params, text="Simulation Parameters:")
-
-    #   Labelled entries for the parameters
-    sim_params_labels = [
-        "Initial X (m):",
-        "Initial Y (m):",
-        "Initial Theta (rad):",
-        "Timestep (s):",
-        "Duration (s):",
-    ]
-    sim_params_defaults = [0.0, 0.0, 0.0, 0.01, 60.0]
-    (frm_sim_param_entries, sim_param_entries) = create_entry_column(
-        master=frm_sim_params,
-        label_list=sim_params_labels,
-        entry_width=float_entry_width,
-        default_values=sim_params_defaults,
+    sim_param_title = "Simulation Parameters:"
+    sim_params = {
+        "Initial X (m):": 0.0,
+        "Initial Y (m):": 0.0,
+        "Initial Theta (rad):": 0.0,
+        "Timestep (s):": 0.01,
+        "Duration (s):": 60.0,
+    }
+    (sim_param_frame, sim_param_entries) = create_entry_column_with_title(
+        master=window,
+        entry_width=entry_width,
+        entry_labels=list(sim_params.keys()),
+        entry_defaults=list(sim_params.values()),
+        title=sim_param_title,
     )
-
-    #   Organize the control trajectory parameter elements
-    sim_params_title.grid(row=0, column=0, sticky="w")
-    frm_sim_param_entries.grid(row=1, column=0, sticky="w")
 
     # Frame for Plotting Parameters ------------------------------------------------------------
-    frm_plot_params = tk.Frame(master=window)
-
-    #   Title for Controller parameters
-    plot_params_title = tk.Label(master=frm_plot_params, text="Plotting Parameters:")
-
-    #   Labelled entries for the parameters
-    plot_params_labels = [
-        "Auto Scale (Y/N):",
-        "Padding (percent):",
-        "X Max (m):",
-        "X Min (m):",
-        "Y Max (m):",
-        "Y Min (m):",
-        "Refresh Rate ():",
-    ]
-    plot_params_defaults = ["Y", 10.0, 10.0, -10.00, 10.0, -10.0, 60.0]
-    (frm_plot_params_entries, plot_param_entries) = create_entry_column(
-        master=frm_plot_params,
-        label_list=plot_params_labels,
-        entry_width=float_entry_width,
-        default_values=plot_params_defaults,
+    plot_param_title = "Plotting Parameters:"
+    plot_params = {
+        "Padding (percent):": 10.0,
+        "X Max (m):": 10.0,
+        "X Min (m):": -10.00,
+        "Y Max (m):": 10.0,
+        "Y Min (m):": -10.0,
+        "Refresh Rate ():": 60.0,
+    }
+    (plot_param_frame, plot_param_entries) = create_entry_column_with_title(
+        master=window,
+        entry_width=entry_width,
+        entry_labels=list(plot_params.keys()),
+        entry_defaults=list(plot_params.values()),
+        title=plot_param_title,
     )
 
-    #   Organize the control trajectory parameter elements
-    plot_params_title.grid(row=0, column=0, sticky="w")
-    frm_plot_params_entries.grid(row=1, column=0, sticky="w")
-
     # Organize the top-level frames
-    frm_sine_params.grid(row=0, column=0, sticky="nw")
-    frm_cntrl_params.grid(row=0, column=1, sticky="nw")
-    frm_sim_params.grid(row=1, column=0, sticky="nw")
-    frm_plot_params.grid(row=1, column=1, sticky="nw")
+    sine_param_frame.grid(row=0, column=0, sticky="nw")
+    cntrl_param_frame.grid(row=0, column=1, sticky="nw")
+    sim_param_frame.grid(row=1, column=0, sticky="nw")
+    plot_param_frame.grid(row=1, column=1, sticky="nw")
     btn_run_sim = tk.Button(master=window, text="Run sim!")
     btn_run_sim.grid(row=2, column=1, sticky="ne", padx=10, pady=10)
+
+    # Run the sim when the "Run sim!" button is pressed
+    btn_run_sim.bind(
+        sequence="<1>",
+        func=lambda e: run_sim_from_gui(
+            sine_param_entries=sine_param_entries,
+            cntrl_param_entries=cntrl_param_entries,
+            sim_param_entries=sim_param_entries,
+            plot_param_entries=plot_param_entries,
+        ),
+    )
 
     # Run the application
     window.mainloop()
 
 
 if __name__ == "__main__":
-    make_gui()
+    run_gui()

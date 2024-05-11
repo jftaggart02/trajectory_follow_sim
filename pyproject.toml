@@ -30,3 +30,4 @@ Repository = "https://gitlab.com/utahstate/droge-robotics/sandbox/josh-taggart/t
 
 [project.scripts]
 sim-example = "trajectory_follow_sim.sim_example:sim_example"
+sim-gui = "trajectory_follow_sim.gui:run_gui"
