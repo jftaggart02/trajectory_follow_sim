@@ -14,6 +14,9 @@ from trajectory_follow_sim.sim_params import (
 )
 
 
+TITLE_FONT = ("Helvetica", 12, "bold")
+
+
 def create_entry_column(
     master: tk.Tk,
     label_list: list[str],
@@ -41,7 +44,7 @@ def create_entry_column(
     for label_text in label_list:
         # Create the label
         tk_label = tk.Label(master=frame, text=label_text)
-        tk_label.grid(row=index, column=0, sticky="e")
+        tk_label.grid(row=index, column=0, sticky="w")
 
         # Create the entry
         entry = tk.Entry(master=frame, width=entry_width)
@@ -77,7 +80,7 @@ def create_entry_column_with_title(
     outer_frame = tk.Frame(master=master)
 
     #   Title for the entry column
-    entry_column_title = tk.Label(master=outer_frame, text=title)
+    entry_column_title = tk.Label(master=outer_frame, text=title, font=TITLE_FONT)
 
     #   Create a column of entries
     (entry_frame, entry_objects) = create_entry_column(
@@ -211,6 +214,9 @@ def run_gui():
     )
 
     # Frame for Controller Parameters ------------------------------------------------------------
+    #   Outer frame
+    cntrl_param_frame = tk.Frame(master=window)
+    #   The cntrl param entry boxes sit within the outer frame
     cntrl_param_title = "Controller Parameters:"
     cntrl_params = {
         "Max Velocity (m/s):": 10.0,
@@ -218,14 +224,16 @@ def run_gui():
         "Derivative Gain:": 2.0,
         "Point Distance (m):": 1.0,
     }
-    (cntrl_param_frame, cntrl_param_entries) = create_entry_column_with_title(
-        master=window,
+    (cntrl_param_entry_frame, cntrl_param_entries) = create_entry_column_with_title(
+        master=cntrl_param_frame,
         entry_width=entry_width,
         entry_labels=list(cntrl_params.keys()),
         entry_defaults=list(cntrl_params.values()),
         title=cntrl_param_title,
     )
-    cntrl_method_frame = tk.Frame(master=window)
+    cntrl_param_entry_frame.grid(row=0, column=0, sticky="w")
+    #   The cntrl method frame sits within the outer frame
+    cntrl_method_frame = tk.Frame(master=cntrl_param_frame)
     cntrl_method = tk.StringVar()
     io_cntrl = tk.Radiobutton(
         master=cntrl_method_frame,
@@ -245,9 +253,12 @@ def run_gui():
         variable=cntrl_method,
         value="df",
     )
-    io_cntrl.grid(row=0, column=0)
-    io_cntrl_zero.grid(row=1, column=0)
-    df_cntrl.grid(row=2, column=0)
+    cntrl_method_label = tk.Label(master=cntrl_method_frame, text="Controller type:")
+    cntrl_method_label.grid(row=0, column=0, sticky="w")
+    io_cntrl.grid(row=0, column=1, sticky="w")
+    io_cntrl_zero.grid(row=1, column=1, sticky="w")
+    df_cntrl.grid(row=2, column=1, sticky="w")
+    cntrl_method_frame.grid(row=1, column=0, sticky="w")
 
     # Frame for Sim Parameters ------------------------------------------------------------
     sim_param_title = "Simulation Parameters:"
