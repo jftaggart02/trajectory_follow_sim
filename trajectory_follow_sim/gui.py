@@ -44,7 +44,7 @@ def create_entry_column(
     return (frame, entry_list)
 
 
-def run_gui():
+def make_gui():
     """Runs a GUI for the Trajectory Follow Simulator."""
 
     # Set up the window
@@ -92,7 +92,17 @@ def run_gui():
         master=frm_cntrl_params, text="Controller Parameters:"
     )
 
-    #   Buttons for control param type
+    #   Button for controller type
+    frm_cntrl_method = tk.Frame(master=frm_cntrl_params)
+    cntrl_method_label = tk.Label(
+        master=frm_cntrl_method, text="Controller type: Input/Output"
+    )
+    cntrl_method_label.grid(row=0, column=0)
+    cntrl_method_btn = tk.Button(
+        master=frm_cntrl_method,
+        text="Cycle",
+    )
+    cntrl_method_btn.grid(row=0, column=1)
 
     #   Labelled entries for the parameters
     cntrl_params_labels = [
@@ -112,6 +122,7 @@ def run_gui():
     #   Organize the control trajectory parameter elements
     cntrl_params_title.grid(row=0, column=0, sticky="w")
     frm_cntrl_param_entries.grid(row=1, column=0, sticky="w")
+    frm_cntrl_method.grid(row=2, column=0, sticky="ew")
 
     # Frame for Sim Parameters ------------------------------------------------------------
     frm_sim_params = tk.Frame(master=window)
@@ -139,14 +150,45 @@ def run_gui():
     sim_params_title.grid(row=0, column=0, sticky="w")
     frm_sim_param_entries.grid(row=1, column=0, sticky="w")
 
+    # Frame for Plotting Parameters ------------------------------------------------------------
+    frm_plot_params = tk.Frame(master=window)
+
+    #   Title for Controller parameters
+    plot_params_title = tk.Label(master=frm_plot_params, text="Plotting Parameters:")
+
+    #   Labelled entries for the parameters
+    plot_params_labels = [
+        "Auto Scale (Y/N):",
+        "Padding (percent):",
+        "X Max (m):",
+        "X Min (m):",
+        "Y Max (m):",
+        "Y Min (m):",
+        "Refresh Rate ():",
+    ]
+    plot_params_defaults = ["Y", 10.0, 10.0, -10.00, 10.0, -10.0, 60.0]
+    (frm_plot_params_entries, plot_param_entries) = create_entry_column(
+        master=frm_plot_params,
+        label_list=plot_params_labels,
+        entry_width=float_entry_width,
+        default_values=plot_params_defaults,
+    )
+
+    #   Organize the control trajectory parameter elements
+    plot_params_title.grid(row=0, column=0, sticky="w")
+    frm_plot_params_entries.grid(row=1, column=0, sticky="w")
+
     # Organize the top-level frames
     frm_sine_params.grid(row=0, column=0, sticky="nw")
     frm_cntrl_params.grid(row=0, column=1, sticky="nw")
     frm_sim_params.grid(row=1, column=0, sticky="nw")
+    frm_plot_params.grid(row=1, column=1, sticky="nw")
+    btn_run_sim = tk.Button(master=window, text="Run sim!")
+    btn_run_sim.grid(row=2, column=1, sticky="ne", padx=10, pady=10)
 
     # Run the application
     window.mainloop()
 
 
 if __name__ == "__main__":
-    run_gui()
+    make_gui()
