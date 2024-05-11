@@ -115,6 +115,7 @@ def run_sim_from_gui(
     cntrl_param_entries: list[tk.Entry],
     sim_param_entries: list[tk.Entry],
     plot_param_entries: list[tk.Entry],
+    auto_graph_scale: tk.StringVar,
 ):
     """Todo"""
     sine_param_values = get_entry_values(sine_param_entries)
@@ -158,8 +159,12 @@ def run_sim_from_gui(
     # Define plotting parameters for animation
     x_scale = (plot_param_values[2], plot_param_values[1])
     y_scale = (plot_param_values[4], plot_param_values[3])
+    if auto_graph_scale.get() == "f":
+        auto_scale = False
+    else:
+        auto_scale = True
     plot_params = PlotParams(
-        auto_scale=True,
+        auto_scale=auto_scale,
         padding=plot_param_values[0],
         x_scale=x_scale,
         y_scale=y_scale,
@@ -248,12 +253,21 @@ def run_gui():
         entry_defaults=list(plot_params.values()),
         title=plot_param_title,
     )
+    auto_graph_scale = tk.StringVar()
+    auto_scale_check = tk.Checkbutton(
+        master=window,
+        text="Auto Set Graph Scale",
+        variable=auto_graph_scale,
+        onvalue="t",
+        offvalue="f",
+    )
 
     # Organize the top-level frames
     sine_param_frame.grid(row=0, column=0, sticky="nw")
     cntrl_param_frame.grid(row=0, column=1, sticky="nw")
     sim_param_frame.grid(row=1, column=0, sticky="nw")
     plot_param_frame.grid(row=1, column=1, sticky="nw")
+    auto_scale_check.grid(row=2, column=0, sticky="nw")
     btn_run_sim = tk.Button(master=window, text="Run sim!")
     btn_run_sim.grid(row=2, column=1, sticky="ne", padx=10, pady=10)
 
@@ -265,6 +279,7 @@ def run_gui():
             cntrl_param_entries=cntrl_param_entries,
             sim_param_entries=sim_param_entries,
             plot_param_entries=plot_param_entries,
+            auto_graph_scale=auto_graph_scale,
         ),
     )
 
