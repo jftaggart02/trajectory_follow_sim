@@ -270,7 +270,7 @@ def run_gui():
         "Initial Y (m):": 0.0,
         "Initial Theta (rad):": 0.0,
         "Timestep (s):": 0.01,
-        "Duration (s):": 60.0,
+        "Duration (s):": 20.0,
     }
     (sim_param_frame, sim_param_entries) = create_entry_column_with_title(
         master=window,
