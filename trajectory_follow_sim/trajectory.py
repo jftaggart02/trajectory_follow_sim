@@ -1,5 +1,6 @@
 """Trajectory definition and related functions"""
 
+import time as pytime
 from dataclasses import dataclass
 import numpy as np
 from scipy.special import ellipeinc
@@ -463,6 +464,10 @@ def create_sin_trajectory(
     Returns:
         Trajectory: sin wave trajectory with derivatives
     """
+    # Start a timer
+    print("Creating trajectory...")
+    timer_start = pytime.time()
+
     trajectory = create_sin_trajectory_no_derivs(
         sin_params=sin_params,
         desired_velocity=desired_velocity,
@@ -472,6 +477,15 @@ def create_sin_trajectory(
 
     trajectory_w_derivs = auto_calculate_derivatives(
         trajectory=trajectory, num_derivatives=num_derivatives
+    )
+
+    # End the timer
+    timer_end = pytime.time()
+    elapsed_time = timer_end - timer_start
+    print(
+        "Finished creating trajectory. Elapsed time: "
+        + str(round(elapsed_time, 3))
+        + " seconds."
     )
 
     return trajectory_w_derivs
