@@ -136,7 +136,10 @@ def run_sim_from_gui(
     )
     # Create sine trajectory
     sin_trajectory = create_sin_trajectory(
-        sin_params=sin_params, desired_velocity=sine_param_values[5], num_derivatives=2
+        sin_params=sin_params,
+        desired_velocity=sine_param_values[5],
+        num_derivatives=2,
+        timestep=sim_param_values[3],
     )
 
     # Define controller parameters
