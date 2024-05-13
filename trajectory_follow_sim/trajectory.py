@@ -260,16 +260,16 @@ class SinWaveParams:
     """Params for defining a sine wave in 2D space.
 
     Attributes:
+        start_position: starting position [x, y]^T of sine wave in (meters)
         amplitude: amplitude of sine wave (meters)
         x_distance: distance of sine wave along the x-axis (meters)
         angular_freq: angular frequency of sine wave (rad/s)
-        start_position: starting position [x, y]^T of sine wave in (meters)
     """
 
+    start_position: np.ndarray
     amplitude: float = 1.0
     x_distance: float = 1.0
     angular_freq: float = 1.0
-    start_position: float
 
 
 def compute_sin_arc_len(
