@@ -269,7 +269,7 @@ class SinWaveParams:
     amplitude: float = 1.0
     x_distance: float = 1.0
     angular_freq: float = 1.0
-    start_position: float = np.zeros(shape=(2, 1))
+    start_position: float
 
 
 def compute_sin_arc_len(
