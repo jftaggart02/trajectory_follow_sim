@@ -15,9 +15,9 @@ class Trajectory:
     in time.
 
     Attributes:
-        positions: list of numpy column vectors [x, y, time]^T
-        derivs: keys represent derivative number and values are lists of numpy column vectors
-        [x_val, y_val, time]^T
+        positions(list[ndarray]): list of [x, y, time]^T
+        derivs(dict[int, list[ndarray]]): keys represent derivative number and values are
+        lists of [x_val, y_val, time]^T
     """
 
     positions: list[np.ndarray]
@@ -32,7 +32,7 @@ def get_position(trajectory: Trajectory, time: float) -> np.ndarray:
         time: time along the trajectory
 
     Returns:
-        np.ndarray: numpy column vector [x, y]^T
+        ndarray: position along the trajectory [x, y]^T
     """
     if len(trajectory.positions) != 0:
         # Find point with the time value closest to given time
@@ -78,7 +78,7 @@ def get_derivative(
         derivative_num: which derivative of the trajectory to search
 
     Returns:
-        np.ndarray: numpy column vector [x_val, y_val]^T
+        ndarray: numpy column vector [x_val, y_val]^T
     """
     if not derivative_num in trajectory.derivs.keys():
         raise ValueError("Invalid derivative number!")
@@ -133,7 +133,7 @@ def differentiate_at_point(
         next_point: a point at the time just after the current time
 
     Returns:
-        np.ndarray: the derivative at the point [x_val, y_val, time]^T
+        ndarray: the derivative at the point [x_val, y_val, time]^T
     """
     # Error handling
     if prev_point is None and next_point is None:
@@ -186,7 +186,7 @@ def calculate_trajectory_derivative(
         trajectory_points: list of points [x, y, time]^T
 
     Returns:
-        list[np.ndarray]: list of derivatives [x_val, y_val, time]^T
+        list[ndarray]: list of derivatives [x_val, y_val, time]^T
     """
     num_points = len(trajectory_points)
 
@@ -261,10 +261,10 @@ class SinWaveParams:
     """Params for defining a sine wave in 2D space.
 
     Attributes:
-        start_position: starting position [x, y]^T of sine wave in (meters)
-        amplitude: amplitude of sine wave (meters)
-        x_distance: distance of sine wave along the x-axis (meters)
-        angular_freq: angular frequency of sine wave (rad/s)
+        start_position(numpy.ndarray): starting position [x, y]^T of sine wave (meters)
+        amplitude(float): amplitude of sine wave (meters)
+        x_distance(float): distance of sine wave along the x-axis (meters)
+        angular_freq(float): angular frequency of sine wave (rad/s)
     """
 
     start_position: np.ndarray
@@ -275,16 +275,16 @@ class SinWaveParams:
 
 def compute_sin_arc_len(
     theta: float, amplitude: float = 1.0, angular_freq: float = 1.0
-):
+) -> float:
     """Compute the arc length of a sine wave from 0 to theta
 
     Args:
-    - theta: input to the sine wave function
-    - amplitude: amplitude of sine wave
-    - angular_freq: angular frequency of sine wave
+        theta: input to the sine wave function
+        amplitude: amplitude of sine wave
+        angular_freq: angular frequency of sine wave
 
     Returns:
-    - arc length of the sine wave
+        float: arc length of the sine wave
     """
     m = amplitude**2 / ((1 / angular_freq**2) + amplitude**2)
     return np.sqrt(1 / angular_freq**2 + amplitude**2) * ellipeinc(
@@ -303,13 +303,13 @@ def inverse_sin_arc_len(
     COMPUTATIONALLY DEMANDING!
 
     Args:
-    - arclen: arc length used to solve for theta
-    - amplitude: amplitude of sine wave
-    - angular_freq: angular frequency of sine wave
-    - accuracy: theta will be accurate to this number of decimal places
+        arclen: arc length used to solve for theta
+        amplitude: amplitude of sine wave
+        angular_freq: angular frequency of sine wave
+        accuracy: theta will be accurate to this number of decimal places
 
     Returns:
-    - theta: the input to the sine wave that produces the given arc length
+        float: the input to the sine wave that produces the given arc length
     """
     # Calculate resolution given accuracy
     resolution = 1.0
@@ -339,14 +339,14 @@ def inverse_sin_arc_len_fast(
     If used in the correct context, can be less computationally demanding than inverse_sin_arc_len
 
     Args:
-    - arclen: given arc length of a sine wave from 0 to theta, this function computes theta
-    - start_theta: theta starts from here and increments until the correct arc length is achieved
-    - amplitude: amplitude of sine wave
-    - angular_freq: angular frequency of sine wave
-    - accuracy: theta will be accurate to this number of decimal places
+        arclen: given arc length of a sine wave from 0 to theta, this function computes theta
+        start_theta: theta starts from here and increments until the correct arc length is achieved
+        amplitude: amplitude of sine wave
+        angular_freq: angular frequency of sine wave
+        accuracy: theta will be accurate to this number of decimal places
 
     Returns:
-    - theta
+        float: the input to the sine wave that produces the given arc length
     """
     # Calculate resolution (the amount by which theta increments at each loop iteration)
     resolution = 1.0

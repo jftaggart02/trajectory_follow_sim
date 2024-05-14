@@ -22,7 +22,9 @@ def input_output_cntrl(
         sim_params: trajectory, timestep, and control params
 
     Returns:
-        (vd, wd): desired velocity and angular velocity
+        tuple[float, float]: (vd, wd)
+            vd: desired velocity
+            wd: desired angular velocity
     """
     # Extract trajectory position and velocity
     traj_pos = get_position(trajectory=sim_params.trajectory, time=time)
@@ -80,7 +82,9 @@ def input_output_cntrl_zero_error(
         sim_params: trajectory, timestep, and control params
 
     Returns:
-        (vd, wd): desired velocity and angular velocity
+        tuple[float, float]: (vd, wd)
+            vd: desired velocity
+            wd: desired angular velocity
     """
     # Extract trajectory position and derivatives
     traj_pos = get_position(trajectory=sim_params.trajectory, time=time)
@@ -177,7 +181,9 @@ def dynamic_feedback_cntrl(
         vd_prev: previous desired velocity
 
     Returns:
-        (vd, wd): desired velocity and angular velocity
+        tuple[float, float]: (vd, wd)
+            vd: desired velocity
+            wd: desired angular velocity
     """
     # Initialize variables
     traj_pos = get_position(trajectory=sim_params.trajectory, time=time)

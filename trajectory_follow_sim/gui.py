@@ -26,10 +26,10 @@ def create_entry_column(
     """Create a column of labelled entries.
 
     Args:
-        master(tkinter.Tk): the master frame or window
-        label_list(list[str]): a list of strings for the label text
-        entry_width(int): width (characters) of entries
-        default_values(list[float]): default values for entries
+        master: the master frame or window
+        label_list: a list of strings for the label text
+        entry_width: width (characters) of entries
+        default_values: default values for entries
 
     Returns:
         tuple[tkinter.Frame, list[tkinter.Label]]: (created frame, list of entry objects)
@@ -69,10 +69,10 @@ def create_entry_column_with_title(
     """Create a column of labelled entries with a title at the top.
 
     Args:
-        master(tkinter.Tk): master frame or window
-        entry_width(int): width of each entry
-        entry_labels(tkinter.Label): labels to go next to each entry
-        entry_defaults(list[any]): default values for each entry
+        master: master frame or window
+        entry_width: width of each entry
+        entry_labels: labels to go next to each entry
+        entry_defaults: default values for each entry
 
     Returns:
         tuple[tk.Frame, list[tk.Entry]]: (frame in which the elements reside, list of entry objects)
@@ -101,7 +101,7 @@ def get_entry_values(entry_list: list[tk.Entry]) -> list[float]:
     """Get the float values of the entry objects in the list.
 
     Args:
-        entry_list(list[tkinter.Entry]): a list of entry objects
+        entry_list: a list of entry objects
 
     Returns:
         list[float]: the float values of the entry objects in a list
@@ -124,13 +124,13 @@ def run_sim_from_gui(  # pylint:disable=too-many-arguments, too-many-locals
     """Using the input from the GUI, set up parameters and run the simulation.
 
     Args:
-        sine_param_entries(list[tkinter.Entry]): list of entry wigets for sine trajectory
+        sine_param_entries: list of entry wigets for sine trajectory
         parameters
-        cntrl_param_entries(list[tkinter.Entry]): list of entry widgets for controller parameters
-        sim_param_entries(list[tkinter.Entry]): list of entry widgets for sim parameters
-        plot_param_entries(list[tkinter.Entry]): list of entry widgets for plotting parameters
-        auto_graph_scale(tkinter.StringVar): string variable tied to the auto scale checkbox
-        cntrl_method(tkinter.StringVar): string variable tied to the control type radio buttons
+        cntrl_param_entries: list of entry widgets for controller parameters
+        sim_param_entries: list of entry widgets for sim parameters
+        plot_param_entries: list of entry widgets for plotting parameters
+        auto_graph_scale: string variable tied to the auto scale checkbox
+        cntrl_method: string variable tied to the control type radio buttons
 
     Returns:
         Nothing
@@ -207,8 +207,8 @@ def create_sine_param_frame(
     """Create the frame and elements within for the sine trajectory parameters.
 
     Args:
-        entry_width(float): width of each entry widget
-        master(tkinter.Tk): parent frame or window
+        entry_width: width of each entry widget
+        master: parent frame or window
 
     Returns:
         tuple[tk.Frame, list[tk.Entry]]: (sine param frame, list of entry widgets for parameters)
@@ -240,8 +240,8 @@ def create_cntrl_param_frame(
     """Create the frame and elements within for the controller parameters.
 
     Args:
-        entry_width(float): width of each entry widget
-        master(tkinter.Tk): parent frame or window
+        entry_width: width of each entry widget
+        master: parent frame or window
 
     Returns:
         tuple[tk.Frame, tk.StringVar, list[tk.Entry]]:
@@ -312,8 +312,8 @@ def create_sim_param_frame(
     """Create the frame and elements within for the simulation parameters.
 
     Args:
-        entry_width(float): width of each entry widget
-        master(tkinter.Tk): parent frame or window
+        entry_width: width of each entry widget
+        master: parent frame or window
 
     Returns:
         tuple[tk.Frame, list[tk.Entry]]: (sim param frame, list of entry widgets for parameters)
@@ -343,8 +343,8 @@ def create_plot_param_frame(
     """Create the frame and elements within for the plotting parameters.
 
     Args:
-        entry_width(float): width of each entry widget
-        master(tkinter.Tk): parent frame or window
+        entry_width: width of each entry widget
+        master: parent frame or window
 
     Returns:
         tuple[tk.Frame, tk.StringVar, list[tk.Entry]]:
@@ -388,15 +388,8 @@ def create_plot_param_frame(
     return (plot_param_frame, auto_graph_scale, plot_param_entries)
 
 
-def run_gui():
-    """Runs a GUI for the Trajectory Follow Simulator.
-
-    Args:
-        None
-
-    Returns:
-        Nothing
-    """
+def run_gui() -> None:
+    """Runs a GUI for the Trajectory Follow Simulator."""
 
     # Set up the window
     window = tk.Tk()

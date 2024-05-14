@@ -12,7 +12,7 @@ from trajectory_follow_sim.sim_params import (
 )
 
 
-def sim_example():
+def sim_example() -> None:
     """As an example, set up parameters and run the sim."""
     # Define sin wave params for trajectory
     sin_params = SinWaveParams(
