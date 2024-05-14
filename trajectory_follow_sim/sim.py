@@ -66,7 +66,7 @@ def input_output_cntrl(
     return (vd, wd)
 
 
-def input_output_cntrl_zero_error(
+def input_output_cntrl_zero_error(  # pylint:disable=too-many-locals
     time: float,
     state: np.ndarray,
     sim_params: SimParams,
@@ -162,7 +162,7 @@ def input_output_cntrl_zero_error(
     return (vd, wd)
 
 
-def dynamic_feedback_cntrl(
+def dynamic_feedback_cntrl(  # pylint:disable=too-many-arguments, too-many-locals
     time: float,
     state: np.ndarray,
     deriv: np.ndarray,
