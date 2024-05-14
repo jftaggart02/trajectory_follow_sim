@@ -139,7 +139,7 @@ def run_sim_from_gui(
         sin_params=sin_params,
         desired_velocity=sine_param_values[5],
         num_derivatives=2,
-        timestep=sim_param_values[3],
+        timestep=sine_param_values[6],
     )
 
     # Define controller parameters
@@ -207,6 +207,7 @@ def run_gui():
         "Start X Position (m):": 3.0,
         "Start Y Position (m):": 3.0,
         "Desired Velocity (m/s):": 2.0,
+        "Trajectory Timestep (s):": 0.01,
     }
     (sine_param_frame, sine_param_entries) = create_entry_column_with_title(
         master=window,
