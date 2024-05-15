@@ -42,7 +42,7 @@ def sim_example() -> None:
         cntrl_params=cntrl_params,
         trajectory=sin_trajectory,
         timestep=0.01,
-        duration=60.0,
+        duration=20.0,
     )
 
     # Define plotting parameters for animation
