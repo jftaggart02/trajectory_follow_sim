@@ -16,7 +16,7 @@ The robot model is a simple unicycle model.
 
 1. Clone the repository
 ```
-git clone https://gitlab.com/utahstate/droge-robotics/sandbox/josh-taggart/trajectory_follow_sim.git
+git clone https://github.com/jftaggart02/trajectory_follow_sim.git
 ```
 2. Enter the repository root
 ```
